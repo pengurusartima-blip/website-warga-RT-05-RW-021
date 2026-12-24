@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard Creator & Pengurus Warga</title>
+  <title>Portal & Dashboard Warga</title>
   <style>
     :root { --bg:#f1f5f9; --card:#fff; --ink:#0f172a; --muted:#64748b; --pri:#0f766e; --danger:#b91c1c; --warn:#b45309; --line:#e2e8f0; }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
@@ -50,8 +50,8 @@
       <h2>Portal Warga</h2>
       <span class="badge" id="roleBadge">WARGA</span>
     </div>
-    <button class="active" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</button>
-    <button data-tab="posts" onclick="switchTab('posts')">Kegiatan & Info</button>
+    <button class="staff-only hidden" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard Pengurus</button>
+    <button class="active" data-tab="posts" onclick="switchTab('posts')">Kegiatan & Info</button>
     <button data-tab="ronda" onclick="switchTab('ronda')">Jadwal Ronda</button>
     <button data-tab="sampah" onclick="switchTab('sampah')">Jadwal Sampah</button>
     <button data-tab="agenda" onclick="switchTab('agenda')">Agenda Warga</button>
@@ -72,12 +72,13 @@
       </div>
       <div style="display:flex;gap:8px">
         <button class="btn btn-outline" onclick="loadData()">Refresh</button>
-        <button class="btn btn-outline" onclick="openConfig()">Pengaturan GAS & R2</button>
+        <button class="btn btn-outline staff-only hidden" onclick="openConfig()">Pengaturan GAS & R2</button>
       </div>
     </header>
 
     <main>
-      <section id="tab-dashboard">
+      <!-- DASHBOARD INTERNAL: HANYA PENGURUS & CREATOR -->
+      <section id="tab-dashboard" class="hidden staff-only">
         <div class="kpis">
           <div class="kpi"><div class="muted">Kegiatan & Info</div><div class="num" id="kpiPosts">0</div></div>
           <div class="kpi"><div class="muted">Jadwal Ronda</div><div class="num" id="kpiRonda">0</div></div>
@@ -86,12 +87,13 @@
           <div class="kpi creator-only hidden"><div class="muted">Pending Pengurus</div><div class="num" id="kpiPending">0</div></div>
         </div>
         <div class="card">
-          <h3>Ringkasan Akses</h3>
-          <p class="muted">Warga dapat melihat seluruh informasi dan mendaftar sebagai pengurus. Pengurus yang disetujui Creator dapat mengelola kegiatan, jadwal ronda, jadwal sampah, dan agenda. Hanya Creator yang dapat menyetujui pengurus serta mengubah struktur pengurus.</p>
+          <h3>Dashboard Pengurus</h3>
+          <p class="muted">Kelola kegiatan & informasi, jadwal ronda, jadwal sampah, serta agenda warga. Persetujuan pengurus dan perubahan struktur pengurus hanya tersedia untuk Creator.</p>
         </div>
       </section>
 
-      <section id="tab-posts" class="hidden">
+      <!-- KEGIATAN & INFO (WARGA BISA LIHAT) -->
+      <section id="tab-posts">
         <div class="card staff-only hidden">
           <h3>Tambah Kegiatan / Informasi</h3>
           <div class="row">
@@ -109,6 +111,7 @@
         <div id="postsList"></div>
       </section>
 
+      <!-- JADWAL RONDA (WARGA BISA LIHAT) -->
       <section id="tab-ronda" class="hidden">
         <div class="card staff-only hidden">
           <h3>Form Jadwal Ronda</h3>
@@ -126,6 +129,7 @@
         <div class="card"><table><thead><tr><th>Tanggal</th><th>Shift</th><th>Pos</th><th>Petugas</th><th>Catatan</th><th class="staff-only hidden">Aksi</th></tr></thead><tbody id="rondaBody"></tbody></table></div>
       </section>
 
+      <!-- JADWAL SAMPAH (WARGA BISA LIHAT) -->
       <section id="tab-sampah" class="hidden">
         <div class="card staff-only hidden">
           <h3>Form Jadwal Sampah</h3>
@@ -143,6 +147,7 @@
         <div class="card"><table><thead><tr><th>Hari/Tanggal</th><th>Waktu</th><th>Zona</th><th>Jenis</th><th>Petugas</th><th class="staff-only hidden">Aksi</th></tr></thead><tbody id="sampahBody"></tbody></table></div>
       </section>
 
+      <!-- AGENDA WARGA (WARGA BISA LIHAT SELURUH DATA) -->
       <section id="tab-agenda" class="hidden">
         <div class="card staff-only hidden">
           <h3>Form Agenda Warga</h3>
@@ -163,6 +168,7 @@
         <div class="card"><table><thead><tr><th>Agenda</th><th>Waktu</th><th>Lokasi</th><th>Status</th><th class="staff-only hidden">Aksi</th></tr></thead><tbody id="agendaBody"></tbody></table></div>
       </section>
 
+      <!-- STRUKTUR PENGURUS (WARGA BISA LIHAT SELURUH DATA; EDIT/HAPUS HANYA CREATOR) -->
       <section id="tab-pengurus" class="hidden">
         <div class="card creator-only hidden">
           <h3>Struktur Pengurus (Khusus Creator)</h3>
@@ -179,6 +185,7 @@
         <div class="grid" id="pengurusList"></div>
       </section>
 
+      <!-- PERSETUJUAN PENGURUS (HANYA CREATOR) -->
       <section id="tab-approval" class="hidden creator-only">
         <div class="card">
           <h3>Antrean Persetujuan Pengurus (Creator)</h3>
@@ -189,6 +196,7 @@
         </div>
       </section>
 
+      <!-- PENDAFTARAN PENGURUS (PUBLIK / WARGA) -->
       <section id="tab-daftar" class="hidden">
         <div class="card">
           <h3>Formulir Pendaftaran Pengurus</h3>
@@ -215,6 +223,7 @@
   let state = { user: null, data: {} };
 
   function openConfig() {
+    if (!["pengurus", "creator"].includes(state.user?.role)) return;
     const g = prompt("URL Web App Google Apps Script:", cfg.gasUrl);
     if (g !== null) cfg.gasUrl = g.trim();
     const r = prompt("URL Endpoint Cloudflare R2 Presigned Upload (opsional):", cfg.r2Endpoint);
@@ -258,14 +267,15 @@
     state.user = out.user;
     applyRoleUI();
     await loadData();
+    switchTab("dashboard");
   }
 
   function logout() {
     cfg.token = "";
     localStorage.removeItem("cfg_token");
     state.user = null;
-    const currentTab = document.querySelector("aside button.active")?.dataset.tab || "dashboard";
-    if (currentTab === "approval") switchTab("dashboard");
+    const currentTab = document.querySelector("aside button.active")?.dataset.tab || "posts";
+    if (currentTab === "dashboard" || currentTab === "approval") switchTab("posts");
     applyRoleUI();
     loadData();
   }
@@ -285,7 +295,10 @@
   }
 
   function switchTab(tab) {
-    if (tab === "approval" && state.user?.role !== "creator") return;
+    const role = state.user?.role || "warga";
+    if (tab === "dashboard" && role !== "pengurus" && role !== "creator") return;
+    if (tab === "approval" && role !== "creator") return;
+
     document.querySelectorAll("aside button[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
     document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
     document.getElementById("tab-" + tab).classList.remove("hidden");
@@ -311,15 +324,18 @@
 
   function renderAll() {
     const d = state.data;
+    const dash = d.dashboard || {};
     const role = state.user?.role || "warga";
     const isStaff = role === "pengurus" || role === "creator";
     const isCreator = role === "creator";
 
-    kpiPosts.textContent = (d.posts || []).length;
-    kpiRonda.textContent = (d.ronda || []).length;
-    kpiSampah.textContent = (d.sampah || []).length;
-    kpiAgenda.textContent = (d.agenda || []).length;
-    kpiPending.textContent = (d.registrations || []).filter(r => r.status === "pending").length;
+    if (isStaff) {
+      kpiPosts.textContent = dash.total_posts ?? (d.posts || []).length;
+      kpiRonda.textContent = dash.total_ronda ?? (d.ronda || []).length;
+      kpiSampah.textContent = dash.total_sampah ?? (d.sampah || []).length;
+      kpiAgenda.textContent = dash.total_agenda ?? (d.agenda || []).length;
+      if (isCreator) kpiPending.textContent = dash.total_pending ?? (d.registrations || []).filter(r => r.status === "pending").length;
+    }
 
     postsList.innerHTML = (d.posts || []).map(p => `
       <div class="card">
