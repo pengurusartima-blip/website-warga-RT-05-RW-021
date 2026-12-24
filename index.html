@@ -219,8 +219,8 @@
     <section id="portal-section" class="portal-box">
       <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:14px">
         <div>
-          <h2 style="margin:0;font-size:20px">Portal Pendaftaran Pengurus &amp; Login Creator</h2>
-          <p class="muted" style="margin:2px 0 0">Warga tidak perlu login. Pendaftaran hanya untuk calon pengurus (menunggu persetujuan Creator).</p>
+          <h2 style="margin:0;font-size:20px">Portal Pendaftaran Khusus Akun Pengurus &amp; Login Creator</h2>
+          <p class="muted" style="margin:2px 0 0">Warga tidak perlu login. Pendaftaran khusus akun pengurus (menunggu persetujuan Creator).</p>
         </div>
         <span class="badge" id="roleBadge">MODE WARGA</span>
       </div>
@@ -228,29 +228,30 @@
       <div id="guestPortal">
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
           <div class="card" style="margin:0">
-            <h3 style="margin-top:0">Form Pendaftaran Pengurus</h3>
+            <h3 style="margin-top:0">Pendaftaran Akun Pengurus</h3>
             <div class="row" style="grid-template-columns:1fr">
-              <input id="regNama" placeholder="Nama lengkap calon pengurus" />
+              <input id="regNama" placeholder="Nama lengkap pengurus" />
+              <input id="regEmail" type="email" autocomplete="email" placeholder="Email akun pengurus (untuk login)" />
               <input id="regHp" placeholder="No. WhatsApp / HP" />
-              <input id="regJabatan" placeholder="Jabatan yang diajukan (mis. Seksi Keamanan)" />
-              <textarea id="regAlasan" placeholder="Alasan / keterangan singkat..."></textarea>
+              <input id="regJabatan" placeholder="Jabatan pengurus (mis. Seksi Keamanan)" />
+              <input id="regPassword" type="password" autocomplete="new-password" placeholder="Buat password akun pengurus" />
             </div>
-            <button class="btn" onclick="registerPengurus()">Kirim Pendaftaran Pengurus</button>
+            <button class="btn" onclick="registerPengurus()">Daftar Akun Pengurus</button>
           </div>
 
           <div class="card" style="margin:0">
             <h3 style="margin-top:0">Login Creator / Pengurus</h3>
             <form onsubmit="event.preventDefault(); loginPortal();">
               <div class="row" style="grid-template-columns:1fr">
-                <input id="loginEmail" type="email" autocomplete="username" placeholder="Email Creator (khusus pembuat web)" />
-                <input id="loginPass" type="password" autocomplete="current-password" placeholder="Password Creator atau Kode Pengurus (PGR-...)" />
+                <input id="loginEmail" type="email" autocomplete="username" placeholder="Email Creator atau Email Pengurus" />
+                <input id="loginPass" type="password" autocomplete="current-password" placeholder="Password akun (atau Kode PGR-...)" />
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
                 <button type="submit" class="btn">Masuk</button>
                 <button type="button" class="btn-outline" onclick="togglePass()">Lihat Password</button>
               </div>
             </form>
-            <p class="muted" style="margin-top:8px">Pengurus yang sudah disetujui Creator cukup mengisi <strong>Kode Pengurus (PGR-...)</strong>.</p>
+            <p class="muted" style="margin-top:8px">Pengurus masuk memakai <strong>Email &amp; Password</strong> yang dibuat saat daftar (setelah disetujui Creator).</p>
           </div>
         </div>
       </div>
@@ -281,7 +282,7 @@
             <table>
               <thead>
                 <tr>
-                  <th>Nama</th><th>No. HP</th><th>Jabatan</th><th>Alasan</th><th>Status</th><th>Kode Akses</th><th>Keputusan</th>
+                  <th>Nama</th><th>Email</th><th>No. HP</th><th>Jabatan</th><th>Status</th><th>Kode Akses</th><th>Keputusan</th>
                 </tr>
               </thead>
               <tbody id="approvalBody"></tbody>
@@ -418,7 +419,7 @@
     async function loginPortal() {
       const email = loginEmail.value.trim();
       const pass = loginPass.value.trim();
-      if (!pass) return alert("Masukkan Password Creator atau Kode Pengurus.");
+      if (!pass) return alert("Masukkan password atau kode akses.");
 
       const payload = email
         ? { action: "login", email, password: pass }
@@ -579,8 +580,8 @@
       if (isCreator) {
         approvalBody.innerHTML = (d.registrations || []).map(u => `
           <tr>
-            <td><strong>${esc(u.nama)}</strong></td><td>${esc(u.no_hp)}</td><td>${esc(u.jabatan_diajukan)}</td>
-            <td>${esc(u.alasan || "-")}</td><td><span class="pill pill-${esc(u.status)}">${esc(u.status)}</span></td>
+            <td><strong>${esc(u.nama)}</strong></td><td>${esc(u.email || "-")}</td><td>${esc(u.no_hp)}</td><td>${esc(u.jabatan_diajukan)}</td>
+            <td><span class="pill pill-${esc(u.status)}">${esc(u.status)}</span></td>
             <td>${u.token ? `<code>${esc(u.token)}</code> <button class="btn-outline" onclick="copyCode('${esc(u.token)}')">Salin</button>` : "-"}</td>
             <td style="white-space:nowrap">
               <button class="btn-ok" onclick="reviewPengurus('${esc(u.id)}','approved')">Setujui</button>
@@ -592,9 +593,24 @@
     }
 
     async function registerPengurus() {
-      const out = await apiPost({ action: "registerPengurus", data: { nama: regNama.value, no_hp: regHp.value, jabatan_diajukan: regJabatan.value, alasan: regAlasan.value } });
+      const nama = regNama.value.trim();
+      const email = regEmail.value.trim();
+      const no_hp = regHp.value.trim();
+      const jabatan_diajukan = regJabatan.value.trim();
+      const password = regPassword.value;
+
+      if (!nama || !email || !no_hp || !password) {
+        return alert("Nama, email, No. HP, dan password wajib diisi.");
+      }
+
+      const out = await apiPost({
+        action: "registerPengurus",
+        data: { nama, email, no_hp, jabatan_diajukan, password }
+      });
       alert(out.message || out.error);
-      if (out.ok) regNama.value = regHp.value = regJabatan.value = regAlasan.value = "";
+      if (out.ok) {
+        regNama.value = regEmail.value = regHp.value = regJabatan.value = regPassword.value = "";
+      }
     }
     async function reviewPengurus(id, decision) {
       const out = await apiPost({ action: "reviewPengurus", id, decision });
