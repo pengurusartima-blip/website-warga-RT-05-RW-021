@@ -299,6 +299,7 @@
         const res = await fetch(API_URL, {
           method: 'POST',
           redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: jsonBody
         });
         const rawText = await res.text();
@@ -313,6 +314,12 @@
         const rawText2 = await res2.text();
         return parseJsonResponse(rawText2, res2.status);
       }
+    }
+
+    async function apiGetHealth() {
+      const res = await fetch(API_URL, { method: 'GET', redirect: 'follow' });
+      const rawText = await res.text();
+      return parseJsonResponse(rawText, res.status);
     }
 
     function escapeHtml(s) {
@@ -407,7 +414,11 @@
           document.getElementById('statVisits').textContent = stats.total ?? 0;
         }
       } catch (e) {
-        console.error('Gagal memuat data publik:', e);
+        console.error('Gagal memuat data publik via POST, mencoba GET:', e);
+        try {
+          const health = await apiGetHealth();
+          if (health && health.ok && health.logoUrl) setSiteLogo(health.logoUrl);
+        } catch (e2) {}
       }
     }
 
@@ -516,7 +527,7 @@
         await loadAdminData();
       } catch (err) {
         msg.className = 'msg-err';
-        msg.textContent = 'Gagal login: ' + err.message;
+        msg.textContent = 'Gagal login: ' + err.message + ' (Periksa akses deployment Apps Script = Anyone & ekstensi/jaringan browser).';
       } finally {
         btn.disabled = false;
       }
