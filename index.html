@@ -35,7 +35,7 @@
     .gallery img { width: 110px; height: 80px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
     .avatar { width: 84px; height: 84px; object-fit: cover; border-radius: 50%; border: 2px solid var(--pri); }
     .muted { color: var(--muted); font-size: 13px; }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
     .pill { padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
     .pill-pending { background: #fef3c7; color: #92400e; }
     .pill-approved { background: #d1fae5; color: #065f46; }
@@ -63,7 +63,7 @@
   <div class="main-wrap">
     <header>
       <div id="authBox" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <input id="tokenInput" type="password" placeholder="Kode Creator / Pengurus" style="width:210px" />
+        <input id="tokenInput" type="password" placeholder="Kode Creator / Pengurus" style="width:220px" />
         <button class="btn" onclick="login()">Masuk</button>
       </div>
       <div id="userBox" class="hidden" style="display:flex;gap:10px;align-items:center">
@@ -246,19 +246,26 @@
   }
 
   async function login() {
-    cfg.token = document.getElementById("tokenInput").value.trim();
+    const inputVal = document.getElementById("tokenInput").value.trim();
+    if (!inputVal) return alert("Masukkan kode akses terlebih dahulu.");
+    cfg.token = inputVal;
     localStorage.setItem("cfg_token", cfg.token);
     const out = await apiPost({ action: "login" });
-    if (!out.ok) return alert(out.error);
+    if (!out.ok) {
+      logout();
+      return alert(out.error);
+    }
     state.user = out.user;
     applyRoleUI();
-    loadData();
+    await loadData();
   }
 
   function logout() {
     cfg.token = "";
     localStorage.removeItem("cfg_token");
     state.user = null;
+    const currentTab = document.querySelector("aside button.active")?.dataset.tab || "dashboard";
+    if (currentTab === "approval") switchTab("dashboard");
     applyRoleUI();
     loadData();
   }
@@ -267,27 +274,39 @@
     const role = state.user?.role || "warga";
     const isStaff = role === "pengurus" || role === "creator";
     const isCreator = role === "creator";
+
     document.getElementById("roleBadge").textContent = role.toUpperCase();
     document.getElementById("authBox").classList.toggle("hidden", !!state.user);
     document.getElementById("userBox").classList.toggle("hidden", !state.user);
     document.getElementById("userName").textContent = state.user ? `${state.user.name} (${role})` : "";
+
     document.querySelectorAll(".staff-only").forEach(el => el.classList.toggle("hidden", !isStaff));
     document.querySelectorAll(".creator-only").forEach(el => el.classList.toggle("hidden", !isCreator));
   }
 
   function switchTab(tab) {
+    if (tab === "approval" && state.user?.role !== "creator") return;
     document.querySelectorAll("aside button[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
     document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
     document.getElementById("tab-" + tab).classList.remove("hidden");
   }
 
   async function loadData() {
+    if (!cfg.gasUrl || cfg.gasUrl.includes("GANTI_DENGAN_URL")) return;
     const url = `${cfg.gasUrl}${cfg.gasUrl.includes("?") ? "&" : "?"}token=${encodeURIComponent(cfg.token)}`;
     const res = await fetch(url);
     const out = await res.json();
     if (!out.ok) return alert(out.error);
+    state.user = out.user || null;
     state.data = out;
+    applyRoleUI();
     renderAll();
+  }
+
+  function copyCode(code) {
+    if (!code) return;
+    navigator.clipboard?.writeText(code);
+    alert("Kode disalin: " + code);
   }
 
   function renderAll() {
@@ -335,7 +354,8 @@
       approvalBody.innerHTML = (d.registrations || []).map(u => `
         <tr>
           <td>${u.nama||""}</td><td>${u.no_hp||""}</td><td>${u.jabatan_diajukan||""}</td><td>${u.alasan||""}</td>
-          <td><span class="pill pill-${u.status}">${u.status}</span></td><td><code>${u.token||"-"}</code></td>
+          <td><span class="pill pill-${u.status}">${u.status}</span></td>
+          <td>${u.token ? `<code>${u.token}</code> <button class="btn btn-outline" onclick="copyCode('${u.token}')">Salin</button>` : "-"}</td>
           <td>
             <button class="btn" onclick="reviewPengurus('${u.id}','approved')">Setujui</button>
             <button class="btn btn-warn" onclick="reviewPengurus('${u.id}','rejected')">Tolak</button>
@@ -357,7 +377,7 @@
     const out = await apiPost({ action: "reviewPengurus", id, decision });
     if (!out.ok) return alert(out.error);
     if (out.token) alert(`Disetujui! Kode akses pengurus: ${out.token}`);
-    loadData();
+    await loadData();
   }
 
   async function createPost() {
@@ -373,18 +393,18 @@
     });
     if (!out.ok) return alert(out.error);
     postJudul.value = postDeskripsi.value = postUrls.value = ""; postFiles.value = "";
-    loadData();
+    await loadData();
   }
 
-  async function saveRonda() { const out = await apiPost({ action: "saveRonda", data: { id: rondaId.value, tanggal: rondaTanggal.value, shift_waktu: rondaShift.value, pos_lokasi: rondaPos.value, petugas: rondaPetugas.value, catatan: rondaCatatan.value } }); if (!out.ok) return alert(out.error); resetRonda(); loadData(); }
+  async function saveRonda() { const out = await apiPost({ action: "saveRonda", data: { id: rondaId.value, tanggal: rondaTanggal.value, shift_waktu: rondaShift.value, pos_lokasi: rondaPos.value, petugas: rondaPetugas.value, catatan: rondaCatatan.value } }); if (!out.ok) return alert(out.error); resetRonda(); await loadData(); }
   function editRonda(r) { rondaId.value=r.id; rondaTanggal.value=r.tanggal; rondaShift.value=r.shift_waktu; rondaPos.value=r.pos_lokasi; rondaPetugas.value=r.petugas; rondaCatatan.value=r.catatan; }
   function resetRonda() { rondaId.value=rondaTanggal.value=rondaShift.value=rondaPos.value=rondaPetugas.value=rondaCatatan.value=""; }
 
-  async function saveSampah() { const out = await apiPost({ action: "saveSampah", data: { id: sampahId.value, hari_atau_tanggal: sampahHari.value, waktu_angkut: sampahWaktu.value, zona: sampahZona.value, jenis_sampah: sampahJenis.value, petugas: sampahPetugas.value } }); if (!out.ok) return alert(out.error); resetSampah(); loadData(); }
+  async function saveSampah() { const out = await apiPost({ action: "saveSampah", data: { id: sampahId.value, hari_atau_tanggal: sampahHari.value, waktu_angkut: sampahWaktu.value, zona: sampahZona.value, jenis_sampah: sampahJenis.value, petugas: sampahPetugas.value } }); if (!out.ok) return alert(out.error); resetSampah(); await loadData(); }
   function editSampah(s) { sampahId.value=s.id; sampahHari.value=s.hari_atau_tanggal; sampahWaktu.value=s.waktu_angkut; sampahZona.value=s.zona; sampahJenis.value=s.jenis_sampah; sampahPetugas.value=s.petugas; }
   function resetSampah() { sampahId.value=sampahHari.value=sampahWaktu.value=sampahZona.value=sampahJenis.value=sampahPetugas.value=""; }
 
-  async function saveAgenda() { const out = await apiPost({ action: "saveAgenda", data: { id: agendaId.value, judul_agenda: agendaJudul.value, tanggal_mulai: agendaMulai.value, tanggal_selesai: agendaSelesai.value, lokasi: agendaLokasi.value, deskripsi: agendaDeskripsi.value, status: agendaStatus.value } }); if (!out.ok) return alert(out.error); resetAgenda(); loadData(); }
+  async function saveAgenda() { const out = await apiPost({ action: "saveAgenda", data: { id: agendaId.value, judul_agenda: agendaJudul.value, tanggal_mulai: agendaMulai.value, tanggal_selesai: agendaSelesai.value, lokasi: agendaLokasi.value, deskripsi: agendaDeskripsi.value, status: agendaStatus.value } }); if (!out.ok) return alert(out.error); resetAgenda(); await loadData(); }
   function editAgenda(a) { agendaId.value=a.id; agendaJudul.value=a.judul_agenda; agendaMulai.value=a.tanggal_mulai; agendaSelesai.value=a.tanggal_selesai; agendaLokasi.value=a.lokasi; agendaDeskripsi.value=a.deskripsi; agendaStatus.value=a.status; }
   function resetAgenda() { agendaId.value=agendaJudul.value=agendaMulai.value=agendaSelesai.value=agendaLokasi.value=agendaDeskripsi.value=""; }
 
@@ -393,20 +413,16 @@
     const file = pengurusFotoFile.files[0];
     if (file) { const up = await uploadToR2(file, "pengurus"); if (up) { foto_url = up.foto_url; storage_key = up.storage_key; } }
     const out = await apiPost({ action: "savePengurus", data: { id: pengurusId.value, foto_url, storage_key, nama: pengurusNama.value, jabatan: pengurusJabatan.value, urutan_tampil: pengurusUrutan.value } });
-    if (!out.ok) return alert(out.error); resetPengurus(); loadData();
+    if (!out.ok) return alert(out.error); resetPengurus(); await loadData();
   }
   function editPengurus(p) { pengurusId.value=p.id; pengurusFotoLama.value=p.foto_url; pengurusNama.value=p.nama; pengurusJabatan.value=p.jabatan; pengurusUrutan.value=p.urutan_tampil; }
   function resetPengurus() { pengurusId.value=pengurusFotoLama.value=pengurusNama.value=pengurusJabatan.value=pengurusFotoFile.value=""; pengurusUrutan.value=1; }
 
-  async function del(action, id) { if (!confirm("Yakin hapus data ini?")) return; const out = await apiPost({ action, id }); if (!out.ok) return alert(out.error); loadData(); }
+  async function del(action, id) { if (!confirm("Yakin hapus data ini?")) return; const out = await apiPost({ action, id }); if (!out.ok) return alert(out.error); await loadData(); }
 
   (async function init() {
-    if (cfg.token) {
-      const out = await apiPost({ action: "login" });
-      if (out.ok) state.user = out.user;
-    }
     applyRoleUI();
-    loadData();
+    await loadData();
   })();
 </script>
 </body>
