@@ -5,129 +5,55 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Portal Warga RT 05 RW 021</title>
   <style>
-    :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --ink: #0f172a;
-      --muted: #64748b;
-      --pri: #0f766e;
-      --pri-dark: #115e59;
-      --danger: #dc2626;
-      --ok: #059669;
-      --line: #e2e8f0;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5; }
-    .hidden { display: none !important; }
-
-    header {
-      background: linear-gradient(135deg, #0b1120 0%, #0f766e 100%);
-      color: #fff;
-      padding: 20px 18px;
-    }
-    .header-inner {
-      max-width: 1120px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand img {
-      width: 52px; height: 52px; border-radius: 12px;
-      object-fit: cover; background: #fff; border: 2px solid rgba(255,255,255,.4);
-    }
-    .brand h1 { margin: 0; font-size: 20px; }
-    .brand p { margin: 2px 0 0; font-size: 13px; opacity: .9; }
-
-    nav {
-      position: sticky; top: 0; z-index: 20;
-      background: #fff; border-bottom: 1px solid var(--line);
-      padding: 10px 16px;
-    }
-    .nav-inner {
-      max-width: 1120px; margin: 0 auto;
-      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
-    }
-    nav button {
-      border: 1px solid var(--line); background: #fff; color: var(--ink);
-      padding: 8px 13px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px;
-    }
-    nav button:hover { background: var(--pri); color: #fff; border-color: var(--pri); }
-
-    main { max-width: 1120px; margin: 20px auto; padding: 0 16px 48px; }
-    .section-title {
-      display: flex; flex-wrap: wrap; gap: 10px;
-      justify-content: space-between; align-items: center;
-      margin: 28px 0 12px;
-    }
-    .section-title h2 { margin: 0; font-size: 19px; color: #0f172a; }
-    .card {
-      background: var(--card); border: 1px solid var(--line);
-      border-radius: 14px; padding: 16px; margin-bottom: 14px;
-    }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
-    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 10px; }
-    input, select, textarea {
-      width: 100%; padding: 9px 11px; border: 1px solid var(--line);
-      border-radius: 8px; font-size: 14px; background: #fff;
-    }
-    textarea { min-height: 84px; }
-
-    button.btn {
-      background: var(--pri); color: #fff; border: none;
-      padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px;
-    }
-    button.btn:hover { background: var(--pri-dark); }
-    button.btn-ok { background: var(--ok); color: #fff; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; }
-    button.btn-danger { background: var(--danger); color: #fff; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; }
-    button.btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--line); padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; }
-    button.btn-ghost { background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.25); padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; }
-
-    table { width: 100%; border-collapse: collapse; }
-    th, td {
-      border-bottom: 1px solid var(--line); padding: 10px;
-      text-align: left; vertical-align: top; font-size: 14px;
-    }
-    th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
-    .table-wrap { overflow-x: auto; }
-
-    .gallery { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    .gallery img {
-      width: 130px; height: 95px; object-fit: cover;
-      border-radius: 8px; border: 1px solid var(--line);
-    }
-    .avatar {
-      width: 88px; height: 88px; object-fit: cover;
-      border-radius: 50%; border: 3px solid var(--pri); background: #e2e8f0;
-    }
-    .muted { color: var(--muted); font-size: 13px; }
-    .badge {
-      display: inline-block; padding: 2px 9px; border-radius: 999px;
-      font-size: 11px; font-weight: 700; background: #ccfbf1; color: #115e59;
-    }
-    .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-    .pill-pending { background: #fef3c7; color: #92400e; }
-    .pill-approved { background: #d1fae5; color: #065f46; }
-    .pill-rejected { background: #fee2e2; color: #991b1b; }
-
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 14px; }
-    .kpi { background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
-    .kpi .num { font-size: 24px; font-weight: 800; color: var(--pri); }
-
-    .divider { border-top: 2px dashed var(--line); margin: 36px 0 20px; }
-    .portal-box {
-      border: 2px solid var(--pri);
-      background: #fff;
-      border-radius: 16px;
-      padding: 20px;
-    }
+    :root { --bg:#f1f5f9; --card:#fff; --ink:#0f172a; --muted:#64748b; --pri:#0f766e; --pri-dark:#115e59; --danger:#dc2626; --ok:#059669; --line:#e2e8f0; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--ink); line-height:1.5; }
+    .hidden { display:none !important; }
+    header { background:linear-gradient(135deg,#0b1120 0%,#0f766e 100%); color:#fff; padding:20px 18px; }
+    .header-inner { max-width:1120px; margin:0 auto; display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .brand img { width:52px; height:52px; border-radius:12px; object-fit:cover; background:#fff; }
+    .brand h1 { margin:0; font-size:20px; }
+    .brand p { margin:2px 0 0; font-size:13px; opacity:.9; }
+    nav { position:sticky; top:0; z-index:20; background:#fff; border-bottom:1px solid var(--line); padding:10px 16px; }
+    .nav-inner { max-width:1120px; margin:0 auto; display:flex; gap:8px; flex-wrap:wrap; }
+    nav button { border:1px solid var(--line); background:#fff; color:var(--ink); padding:8px 13px; border-radius:8px; cursor:pointer; font-weight:600; font-size:13px; }
+    nav button:hover { background:var(--pri); color:#fff; border-color:var(--pri); }
+    main { max-width:1120px; margin:20px auto; padding:0 16px 48px; }
+    .section-title { display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin:28px 0 12px; }
+    .section-title h2 { margin:0; font-size:19px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px; }
+    .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:10px; margin-bottom:10px; }
+    input,select,textarea { width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:8px; font-size:14px; background:#fff; }
+    textarea { min-height:84px; }
+    button.btn { background:var(--pri); color:#fff; border:none; padding:9px 14px; border-radius:8px; cursor:pointer; font-weight:600; font-size:13px; }
+    button.btn:hover { background:var(--pri-dark); }
+    button.btn-ok { background:var(--ok); color:#fff; border:none; padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:600; font-size:13px; }
+    button.btn-danger { background:var(--danger); color:#fff; border:none; padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:600; font-size:13px; }
+    button.btn-outline { background:#fff; color:var(--ink); border:1px solid var(--line); padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:600; font-size:13px; }
+    button.btn-ghost { background:rgba(255,255,255,.15); color:#fff; border:1px solid rgba(255,255,255,.25); padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:600; font-size:13px; }
+    table { width:100%; border-collapse:collapse; }
+    th,td { border-bottom:1px solid var(--line); padding:10px; text-align:left; vertical-align:top; font-size:14px; }
+    th { color:var(--muted); font-size:12px; text-transform:uppercase; }
+    .table-wrap { overflow-x:auto; }
+    .gallery { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    .gallery img { width:130px; height:95px; object-fit:cover; border-radius:8px; border:1px solid var(--line); }
+    .avatar { width:88px; height:88px; object-fit:cover; border-radius:50%; border:3px solid var(--pri); background:#e2e8f0; }
+    .muted { color:var(--muted); font-size:13px; }
+    .badge { display:inline-block; padding:2px 9px; border-radius:999px; font-size:11px; font-weight:700; background:#ccfbf1; color:#115e59; }
+    .pill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:700; }
+    .pill-pending { background:#fef3c7; color:#92400e; }
+    .pill-approved { background:#d1fae5; color:#065f46; }
+    .pill-rejected { background:#fee2e2; color:#991b1b; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:14px; }
+    .kpi { background:#f8fafc; border:1px solid var(--line); border-radius:12px; padding:12px; }
+    .kpi .num { font-size:24px; font-weight:800; color:var(--pri); }
+    .divider { border-top:2px dashed var(--line); margin:36px 0 20px; }
+    .portal-box { border:2px solid var(--pri); background:#fff; border-radius:16px; padding:20px; }
   </style>
 </head>
 <body>
-
   <header>
     <div class="header-inner">
       <div class="brand">
@@ -157,23 +83,15 @@
 
   <main>
     <section id="sec-posts">
-      <div class="section-title">
-        <h2>Kegiatan &amp; Informasi Warga</h2>
-        <span class="badge">Publik — Tanpa Login</span>
-      </div>
-      <div id="postsList"><div class="card muted">Memuat data kegiatan &amp; informasi...</div></div>
+      <div class="section-title"><h2>Kegiatan &amp; Informasi Warga</h2><span class="badge">Publik — Tanpa Login</span></div>
+      <div id="postsList"><div class="card muted">Memuat data...</div></div>
     </section>
 
     <section id="sec-ronda">
       <div class="section-title"><h2>Jadwal Ronda</h2></div>
       <div class="card table-wrap">
         <table>
-          <thead>
-            <tr>
-              <th>Tanggal</th><th>Shift</th><th>Pos / Lokasi</th><th>Petugas</th><th>Catatan</th>
-              <th class="staff-only hidden">Aksi</th>
-            </tr>
-          </thead>
+          <thead><tr><th>Tanggal</th><th>Shift</th><th>Pos / Lokasi</th><th>Petugas</th><th>Catatan</th><th class="staff-only hidden">Aksi</th></tr></thead>
           <tbody id="rondaBody"></tbody>
         </table>
       </div>
@@ -183,12 +101,7 @@
       <div class="section-title"><h2>Jadwal Pengangkutan Sampah</h2></div>
       <div class="card table-wrap">
         <table>
-          <thead>
-            <tr>
-              <th>Hari / Tanggal</th><th>Waktu</th><th>Zona</th><th>Jenis Sampah</th><th>Petugas</th>
-              <th class="staff-only hidden">Aksi</th>
-            </tr>
-          </thead>
+          <thead><tr><th>Hari / Tanggal</th><th>Waktu</th><th>Zona</th><th>Jenis Sampah</th><th>Petugas</th><th class="staff-only hidden">Aksi</th></tr></thead>
           <tbody id="sampahBody"></tbody>
         </table>
       </div>
@@ -198,12 +111,7 @@
       <div class="section-title"><h2>Agenda Warga</h2></div>
       <div class="card table-wrap">
         <table>
-          <thead>
-            <tr>
-              <th>Agenda</th><th>Waktu</th><th>Lokasi</th><th>Status</th>
-              <th class="staff-only hidden">Aksi</th>
-            </tr>
-          </thead>
+          <thead><tr><th>Agenda</th><th>Waktu</th><th>Lokasi</th><th>Status</th><th class="staff-only hidden">Aksi</th></tr></thead>
           <tbody id="agendaBody"></tbody>
         </table>
       </div>
@@ -219,8 +127,8 @@
     <section id="portal-section" class="portal-box">
       <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:14px">
         <div>
-          <h2 style="margin:0;font-size:20px">Portal Pendaftaran Khusus Akun Pengurus &amp; Login Creator</h2>
-          <p class="muted" style="margin:2px 0 0">Warga tidak perlu login. Pendaftaran khusus akun pengurus (menunggu persetujuan Creator).</p>
+          <h2 style="margin:0;font-size:20px">Portal Pendaftaran Akun Pengurus &amp; Login</h2>
+          <p class="muted" style="margin:2px 0 0">Warga tidak perlu login. Pengurus bisa langsung login dengan email &amp; password setelah disetujui Creator.</p>
         </div>
         <span class="badge" id="roleBadge">MODE WARGA</span>
       </div>
@@ -235,8 +143,8 @@
                 <input id="regEmail" type="email" autocomplete="email" placeholder="Email akun pengurus (untuk login)" required />
                 <input id="regHp" type="tel" inputmode="numeric" placeholder="No. WA (wajib diawali 08 atau 62)" required />
                 <input id="regJabatan" placeholder="Jabatan pengurus (mis. Seksi Keamanan)" />
-                <input id="regPassword" type="password" autocomplete="new-password" placeholder="Buat password akun pengurus (min. 6 karakter)" required />
-                <input id="regPasswordConfirm" type="password" autocomplete="new-password" placeholder="Ulangi password akun pengurus" required />
+                <input id="regPassword" type="password" autocomplete="new-password" placeholder="Buat password (min. 6 karakter)" required />
+                <input id="regPasswordConfirm" type="password" autocomplete="new-password" placeholder="Ulangi password" required />
               </div>
               <button type="submit" class="btn">Daftar Akun Pengurus</button>
             </form>
@@ -254,7 +162,6 @@
                 <button type="button" class="btn-outline" onclick="togglePass()">Lihat Password</button>
               </div>
             </form>
-            <p class="muted" style="margin-top:8px">Setelah disetujui Creator, pengurus langsung login memakai <strong>Email &amp; Password</strong> yang didaftarkan.</p>
           </div>
         </div>
       </div>
@@ -265,10 +172,7 @@
             <strong id="userName">Pengguna</strong>
             <div class="muted" id="userRoleDesc">Akses aktif</div>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn-outline" onclick="openR2Config()">Atur R2 Upload</button>
-            <button class="btn-danger" onclick="logoutPortal()">Keluar</button>
-          </div>
+          <button class="btn-danger" onclick="logoutPortal()">Keluar</button>
         </div>
 
         <div class="kpis">
@@ -283,11 +187,7 @@
           <h3 style="margin-top:0">Persetujuan Pendaftaran Pengurus (Khusus Creator)</h3>
           <div class="table-wrap">
             <table>
-              <thead>
-                <tr>
-                  <th>Nama</th><th>Email</th><th>No. WA</th><th>Jabatan</th><th>Password</th><th>Status</th><th>Kode Akses</th><th>Keputusan</th>
-                </tr>
-              </thead>
+              <thead><tr><th>Nama</th><th>Email</th><th>No. WA</th><th>Jabatan</th><th>Password</th><th>Status</th><th>Kode Akses</th><th>Aksi</th></tr></thead>
               <tbody id="approvalBody"></tbody>
             </table>
           </div>
@@ -296,18 +196,13 @@
         <div class="card staff-only hidden">
           <h3 style="margin-top:0">Tambah Kegiatan / Informasi</h3>
           <div class="row">
-            <select id="postTipe">
-              <option value="kegiatan">Kegiatan</option>
-              <option value="informasi">Informasi</option>
-              <option value="berita">Berita</option>
-            </select>
+            <select id="postTipe"><option value="kegiatan">Kegiatan</option><option value="informasi">Informasi</option><option value="berita">Berita</option></select>
             <input id="postJudul" placeholder="Judul kegiatan / informasi" />
             <input id="postWaktu" type="datetime-local" />
           </div>
-          <textarea id="postDeskripsi" placeholder="Deskripsi kegiatan / informasi..."></textarea>
+          <textarea id="postDeskripsi" placeholder="Deskripsi..."></textarea>
           <div class="row" style="margin-top:10px">
-            <input id="postFiles" type="file" accept="image/*" multiple />
-            <input id="postUrls" placeholder="Atau URL foto (pisah koma, opsional)" />
+            <input id="postUrls" placeholder="URL foto (pisah koma, opsional)" />
           </div>
           <button class="btn" onclick="createPost()">Publikasikan</button>
         </div>
@@ -351,12 +246,7 @@
           </div>
           <textarea id="agendaDeskripsi" placeholder="Deskripsi agenda"></textarea>
           <div class="row" style="margin-top:10px">
-            <select id="agendaStatus">
-              <option value="publish">Publish</option>
-              <option value="draft">Draft</option>
-              <option value="selesai">Selesai</option>
-              <option value="batal">Batal</option>
-            </select>
+            <select id="agendaStatus"><option value="publish">Publish</option><option value="draft">Draft</option><option value="selesai">Selesai</option><option value="batal">Batal</option></select>
           </div>
           <button class="btn" onclick="saveAgenda()">Simpan Agenda</button>
           <button class="btn-outline" onclick="resetAgenda()">Reset</button>
@@ -365,12 +255,11 @@
         <div class="card creator-only hidden">
           <h3 style="margin-top:0">Kelola Struktur Pengurus (Khusus Creator)</h3>
           <input type="hidden" id="pengurusId" />
-          <input type="hidden" id="pengurusFotoLama" />
           <div class="row">
             <input id="pengurusNama" placeholder="Nama lengkap" />
             <input id="pengurusJabatan" placeholder="Jabatan" />
             <input id="pengurusUrutan" type="number" value="1" placeholder="Urutan" />
-            <input id="pengurusFotoFile" type="file" accept="image/*" />
+            <input id="pengurusFotoUrl" placeholder="URL foto (opsional)" />
           </div>
           <button class="btn" onclick="savePengurus()">Simpan Pengurus</button>
           <button class="btn-outline" onclick="resetPengurus()">Reset</button>
@@ -381,28 +270,16 @@
 
   <script>
     const GAS_URL = "https://script.google.com/macros/s/AKfycbx5LGo1X1J5nhARnKrEDD4oStqJLGk60fylDu5tkyWfa-bHfSALG9WC58nQzF4hyukxyg/exec";
-    let cfg = {
-      r2Endpoint: localStorage.getItem("cfg_r2_url") || "",
-      token: localStorage.getItem("cfg_token") || ""
-    };
+    let cfg = { token: localStorage.getItem("cfg_token") || "" };
     let state = { user: null, data: {} };
 
     function normalizeWa(raw) {
       const digits = String(raw || "").replace(/\D+/g, "");
-      if (digits.startsWith("08") || digits.startsWith("62")) return digits;
-      return "";
+      return (digits.startsWith("08") || digits.startsWith("62")) ? digits : "";
     }
-
     function scrollToId(id) { document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); }
     function togglePass() { loginPass.type = loginPass.type === "password" ? "text" : "password"; }
-
-    function openR2Config() {
-      if (!["pengurus", "creator"].includes(state.user?.role)) return;
-      const r = prompt("URL Endpoint Cloudflare R2 (opsional):", cfg.r2Endpoint);
-      if (r === null) return;
-      cfg.r2Endpoint = r.trim();
-      localStorage.setItem("cfg_r2_url", cfg.r2Endpoint);
-    }
+    function esc(s) { return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
 
     async function apiPost(payload) {
       const res = await fetch(GAS_URL, {
@@ -413,27 +290,11 @@
       return res.json();
     }
 
-    async function uploadToR2(file, folder) {
-      if (!cfg.r2Endpoint) return null;
-      const res = await fetch(cfg.r2Endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ filename: file.name, contentType: file.type, folder })
-      });
-      const { uploadUrl, publicUrl, key } = await res.json();
-      await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
-      return { foto_url: publicUrl, storage_key: key };
-    }
-
     async function loginPortal() {
       const email = loginEmail.value.trim();
       const pass = loginPass.value.trim();
       if (!pass) return alert("Masukkan password atau kode akses.");
-
-      const payload = email
-        ? { action: "login", email, password: pass }
-        : { action: "login", token: pass };
-
+      const payload = email ? { action: "login", email, password: pass } : { action: "login", token: pass };
       const res = await fetch(GAS_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -441,11 +302,9 @@
       });
       const out = await res.json();
       if (!out.ok) return alert(out.error || "Login gagal.");
-
       cfg.token = out.token || pass;
       localStorage.setItem("cfg_token", cfg.token);
-      loginEmail.value = "";
-      loginPass.value = "";
+      loginEmail.value = loginPass.value = "";
       state.user = out.user;
       applyRoleUI();
       await loadData();
@@ -458,13 +317,7 @@
       state.user = null;
       applyRoleUI();
       if (oldToken) {
-        try {
-          await fetch(GAS_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "logout", token: oldToken })
-          });
-        } catch (_) {}
+        try { await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "logout", token: oldToken }) }); } catch (_) {}
       }
       await loadData();
     }
@@ -473,56 +326,29 @@
       const role = state.user?.role || "warga";
       const isStaff = role === "pengurus" || role === "creator";
       const isCreator = role === "creator";
-
       roleBadge.textContent = isStaff ? `MODE ${role.toUpperCase()}` : "MODE WARGA";
       guestPortal.classList.toggle("hidden", isStaff);
       authPortal.classList.toggle("hidden", !isStaff);
-
       if (state.user) {
         userName.textContent = `${state.user.name} (${role.toUpperCase()})`;
-        userRoleDesc.textContent = isCreator
-          ? "Akses Creator: Persetujuan pengurus, Struktur pengurus, dan seluruh konten warga."
-          : "Akses Pengurus: Kelola Kegiatan & Info, Jadwal Ronda, Jadwal Sampah, dan Agenda.";
+        userRoleDesc.textContent = isCreator ? "Akses Creator penuh." : "Akses Pengurus aktif.";
       }
-
       document.querySelectorAll(".staff-only").forEach(el => el.classList.toggle("hidden", !isStaff));
       document.querySelectorAll(".creator-only").forEach(el => el.classList.toggle("hidden", !isCreator));
     }
 
     async function loadData() {
-      try {
-        const sep = GAS_URL.includes("?") ? "&" : "?";
-        const tokenParam = cfg.token ? `token=${encodeURIComponent(cfg.token)}` : "";
-        const res = await fetch(`${GAS_URL}${sep}${tokenParam}`);
-        const out = await res.json();
-        if (!out.ok) return alert(out.error || "Gagal memuat data.");
-
-        if (out.siteLogoUrl) {
-          siteLogo.src = out.siteLogoUrl;
-          siteLogo.classList.remove("hidden");
-        }
-        if (cfg.token && !out.user) {
-          cfg.token = "";
-          localStorage.removeItem("cfg_token");
-        }
-        state.user = out.user || null;
-        state.data = out;
-        applyRoleUI();
-        renderAll();
-      } catch (err) {
-        postsList.innerHTML = `<div class="card" style="color:#dc2626">Gagal memuat data: ${esc(err.message)}</div>`;
-      }
-    }
-
-    function esc(s) {
-      return String(s ?? "")
-        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-    }
-
-    function copyCode(code) {
-      navigator.clipboard?.writeText(code);
-      alert("Kode akses disalin: " + code);
+      const sep = GAS_URL.includes("?") ? "&" : "?";
+      const tokenParam = cfg.token ? `token=${encodeURIComponent(cfg.token)}` : "";
+      const res = await fetch(`${GAS_URL}${sep}${tokenParam}`);
+      const out = await res.json();
+      if (!out.ok) return alert(out.error || "Gagal memuat data.");
+      if (out.siteLogoUrl) { siteLogo.src = out.siteLogoUrl; siteLogo.classList.remove("hidden"); }
+      if (cfg.token && !out.user) { cfg.token = ""; localStorage.removeItem("cfg_token"); }
+      state.user = out.user || null;
+      state.data = out;
+      applyRoleUI();
+      renderAll();
     }
 
     function renderAll() {
@@ -541,11 +367,7 @@
       postsList.innerHTML = (d.posts || []).map(p => `
         <div class="card">
           <div style="display:flex;justify-content:space-between;gap:8px;align-items:start">
-            <div>
-              <span class="badge">${esc((p.tipe || "kegiatan").toUpperCase())}</span>
-              <span class="muted" style="margin-left:6px">${esc(p.waktu_kegiatan || "")}</span>
-              <h3 style="margin:6px 0">${esc(p.judul || "")}</h3>
-            </div>
+            <div><span class="badge">${esc((p.tipe || "kegiatan").toUpperCase())}</span><span class="muted" style="margin-left:6px">${esc(p.waktu_kegiatan || "")}</span><h3 style="margin:6px 0">${esc(p.judul || "")}</h3></div>
             ${isStaff ? `<button class="btn-danger" onclick="del('deletePost','${esc(p.id)}')">Hapus</button>` : ""}
           </div>
           <p style="margin:6px 0">${esc(p.deskripsi || "")}</p>
@@ -554,34 +376,24 @@
       `).join("") || `<div class="card muted">Belum ada kegiatan atau informasi.</div>`;
 
       rondaBody.innerHTML = (d.ronda || []).map(r => `
-        <tr>
-          <td>${esc(r.tanggal)}</td><td>${esc(r.shift_waktu)}</td><td>${esc(r.pos_lokasi)}</td>
-          <td>${esc(r.petugas)}</td><td>${esc(r.catatan)}</td>
-          ${isStaff ? `<td><button class="btn-outline" onclick='editRonda(${JSON.stringify(r)})'>Edit</button> <button class="btn-danger" onclick="del('deleteRonda','${esc(r.id)}')">Hapus</button></td>` : ""}
-        </tr>
+        <tr><td>${esc(r.tanggal)}</td><td>${esc(r.shift_waktu)}</td><td>${esc(r.pos_lokasi)}</td><td>${esc(r.petugas)}</td><td>${esc(r.catatan)}</td>
+        ${isStaff ? `<td><button class="btn-outline" onclick='editRonda(${JSON.stringify(r)})'>Edit</button> <button class="btn-danger" onclick="del('deleteRonda','${esc(r.id)}')">Hapus</button></td>` : ""}</tr>
       `).join("") || `<tr><td colspan="6" class="muted">Belum ada jadwal ronda.</td></tr>`;
 
       sampahBody.innerHTML = (d.sampah || []).map(s => `
-        <tr>
-          <td>${esc(s.hari_atau_tanggal)}</td><td>${esc(s.waktu_angkut)}</td><td>${esc(s.zona)}</td>
-          <td>${esc(s.jenis_sampah)}</td><td>${esc(s.petugas)}</td>
-          ${isStaff ? `<td><button class="btn-outline" onclick='editSampah(${JSON.stringify(s)})'>Edit</button> <button class="btn-danger" onclick="del('deleteSampah','${esc(s.id)}')">Hapus</button></td>` : ""}
-        </tr>
+        <tr><td>${esc(s.hari_atau_tanggal)}</td><td>${esc(s.waktu_angkut)}</td><td>${esc(s.zona)}</td><td>${esc(s.jenis_sampah)}</td><td>${esc(s.petugas)}</td>
+        ${isStaff ? `<td><button class="btn-outline" onclick='editSampah(${JSON.stringify(s)})'>Edit</button> <button class="btn-danger" onclick="del('deleteSampah','${esc(s.id)}')">Hapus</button></td>` : ""}</tr>
       `).join("") || `<tr><td colspan="6" class="muted">Belum ada jadwal sampah.</td></tr>`;
 
       agendaBody.innerHTML = (d.agenda || []).map(a => `
-        <tr>
-          <td><strong>${esc(a.judul_agenda)}</strong><div class="muted">${esc(a.deskripsi)}</div></td>
-          <td>${esc(a.tanggal_mulai)}</td><td>${esc(a.lokasi)}</td><td><span class="badge">${esc(a.status)}</span></td>
-          ${isStaff ? `<td><button class="btn-outline" onclick='editAgenda(${JSON.stringify(a)})'>Edit</button> <button class="btn-danger" onclick="del('deleteAgenda','${esc(a.id)}')">Hapus</button></td>` : ""}
-        </tr>
+        <tr><td><strong>${esc(a.judul_agenda)}</strong><div class="muted">${esc(a.deskripsi)}</div></td><td>${esc(a.tanggal_mulai)}</td><td>${esc(a.lokasi)}</td><td><span class="badge">${esc(a.status)}</span></td>
+        ${isStaff ? `<td><button class="btn-outline" onclick='editAgenda(${JSON.stringify(a)})'>Edit</button> <button class="btn-danger" onclick="del('deleteAgenda','${esc(a.id)}')">Hapus</button></td>` : ""}</tr>
       `).join("") || `<tr><td colspan="5" class="muted">Belum ada agenda warga.</td></tr>`;
 
       pengurusList.innerHTML = (d.pengurus || []).map(p => `
         <div class="card" style="text-align:center;margin:0">
           <img class="avatar" src="${esc(p.foto_url || state.data.siteLogoUrl || "")}" alt="${esc(p.nama)}" />
-          <h4 style="margin:10px 0 2px">${esc(p.nama)}</h4>
-          <div class="muted">${esc(p.jabatan)}</div>
+          <h4 style="margin:10px 0 2px">${esc(p.nama)}</h4><div class="muted">${esc(p.jabatan)}</div>
           ${isCreator ? `<div style="margin-top:10px"><button class="btn-outline" onclick='editPengurus(${JSON.stringify(p)})'>Edit</button> <button class="btn-danger" onclick="del('deletePengurus','${esc(p.id)}')">Hapus</button></div>` : ""}
         </div>
       `).join("") || `<div class="card muted">Belum ada struktur pengurus.</div>`;
@@ -589,33 +401,18 @@
       if (isCreator) {
         approvalBody.innerHTML = (d.registrations || []).map(u => `
           <tr>
-            <td><strong>${esc(u.nama)}</strong></td>
-            <td>${esc(u.email || "-")}</td>
-            <td>${esc(u.no_hp || "-")}</td>
-            <td>${esc(u.jabatan_diajukan)}</td>
-            <td>
-              <span class="muted">${esc(u.password_status || "Belum ada")}</span>
-              ${u.password_hash_preview ? `<div><code>${esc(u.password_hash_preview)}</code></div>` : ""}
-              <button class="btn-outline" style="margin-top:4px" onclick="resetPengurusPass('${esc(u.id)}','${esc(u.nama)}')">Set PW</button>
-            </td>
+            <td><strong>${esc(u.nama)}</strong></td><td>${esc(u.email || "-")}</td><td>${esc(u.no_hp || "-")}</td><td>${esc(u.jabatan_diajukan)}</td>
+            <td><span class="muted">${esc(u.password_status || "Belum ada")}</span><br/><button class="btn-outline" style="margin-top:4px" onclick="resetPengurusPass('${esc(u.id)}','${esc(u.nama)}')">Set PW</button></td>
             <td><span class="pill pill-${esc(u.status)}">${esc(u.status)}</span></td>
-            <td>${u.token ? `<code>${esc(u.token)}</code> <button class="btn-outline" onclick="copyCode('${esc(u.token)}')">Salin</button>` : "-"}</td>
+            <td>${u.token ? `<code>${esc(u.token)}</code>` : "-"}</td>
             <td style="white-space:nowrap">
               <button class="btn-ok" onclick="reviewPengurus('${esc(u.id)}','approved')">Setujui</button>
-              <button class="btn-danger" onclick="reviewPengurus('${esc(u.id)}','rejected')">Tidak Setuju</button>
+              <button class="btn-danger" onclick="reviewPengurus('${esc(u.id)}','rejected')">Tolak</button>
               <button class="btn-outline" onclick="del('deleteRegistration','${esc(u.id)}')">Hapus</button>
             </td>
           </tr>
         `).join("") || `<tr><td colspan="8" class="muted">Belum ada pendaftar pengurus.</td></tr>`;
       }
-    }
-
-    async function resetPengurusPass(id, nama) {
-      const pw = prompt(`Masukkan password baru (min. 6 karakter) untuk ${nama}:`);
-      if (!pw) return;
-      const out = await apiPost({ action: "setPengurusPassword", id, password: pw });
-      alert(out.message || out.error);
-      if (out.ok) await loadData();
     }
 
     async function registerPengurus() {
@@ -625,42 +422,34 @@
       const jabatan_diajukan = regJabatan.value.trim();
       const password = regPassword.value;
       const confirmPassword = regPasswordConfirm.value;
-
-      if (!nama || !email || !password) {
-        return alert("Nama, email, dan password wajib diisi.");
-      }
-      if (!no_hp) {
-        return alert("Nomor WA wajib diawali 08 atau 62.");
-      }
-      if (password.length < 6) {
-        return alert("Password minimal 6 karakter.");
-      }
-      if (password !== confirmPassword) {
-        return alert("Konfirmasi password tidak sama dengan password.");
-      }
-
-      const out = await apiPost({
-        action: "registerPengurus",
-        data: { nama, email, no_hp, jabatan_diajukan, password, confirmPassword }
-      });
+      if (!nama || !email || !password) return alert("Nama, email, dan password wajib diisi.");
+      if (!no_hp) return alert("Nomor WA wajib diawali 08 atau 62.");
+      if (password.length < 6) return alert("Password minimal 6 karakter.");
+      if (password !== confirmPassword) return alert("Konfirmasi password tidak sama.");
+      const out = await apiPost({ action: "registerPengurus", data: { nama, email, no_hp, jabatan_diajukan, password, confirmPassword } });
       alert(out.message || out.error);
-      if (out.ok) {
-        regNama.value = regEmail.value = regHp.value = regJabatan.value = regPassword.value = regPasswordConfirm.value = "";
-      }
+      if (out.ok) regNama.value = regEmail.value = regHp.value = regJabatan.value = regPassword.value = regPasswordConfirm.value = "";
     }
+
     async function reviewPengurus(id, decision) {
       const out = await apiPost({ action: "reviewPengurus", id, decision });
       if (!out.ok) return alert(out.error);
-      if (out.token) alert(`Disetujui! Pengurus sekarang bisa login dengan Email & Password (atau Kode: ${out.token}).`);
       await loadData();
     }
+
+    async function resetPengurusPass(id, nama) {
+      const pw = prompt(`Password baru (min. 6 karakter) untuk ${nama}:`);
+      if (!pw) return;
+      const out = await apiPost({ action: "setPengurusPassword", id, password: pw });
+      alert(out.message || out.error);
+      if (out.ok) await loadData();
+    }
+
     async function createPost() {
-      const files = Array.from(postFiles.files || []);
       const photos = postUrls.value.split(",").map(s => s.trim()).filter(Boolean).map((foto_url, urutan) => ({ foto_url, storage_key: "", urutan }));
-      for (const f of files) { const up = await uploadToR2(f, "posts"); if (up) photos.push(up); }
       const out = await apiPost({ action: "createPost", data: { tipe: postTipe.value, judul: postJudul.value, waktu_kegiatan: postWaktu.value, deskripsi: postDeskripsi.value, photos } });
       if (!out.ok) return alert(out.error);
-      postJudul.value = postDeskripsi.value = postUrls.value = ""; postFiles.value = "";
+      postJudul.value = postDeskripsi.value = postUrls.value = "";
       await loadData();
     }
     async function saveRonda() { const out = await apiPost({ action: "saveRonda", data: { id: rondaId.value, tanggal: rondaTanggal.value, shift_waktu: rondaShift.value, pos_lokasi: rondaPos.value, petugas: rondaPetugas.value, catatan: rondaCatatan.value } }); if (!out.ok) return alert(out.error); resetRonda(); await loadData(); }
@@ -672,9 +461,9 @@
     async function saveAgenda() { const out = await apiPost({ action: "saveAgenda", data: { id: agendaId.value, judul_agenda: agendaJudul.value, tanggal_mulai: agendaMulai.value, tanggal_selesai: agendaSelesai.value, lokasi: agendaLokasi.value, deskripsi: agendaDeskripsi.value, status: agendaStatus.value } }); if (!out.ok) return alert(out.error); resetAgenda(); await loadData(); }
     function editAgenda(a) { agendaId.value=a.id; agendaJudul.value=a.judul_agenda; agendaMulai.value=a.tanggal_mulai; agendaSelesai.value=a.tanggal_selesai; agendaLokasi.value=a.lokasi; agendaDeskripsi.value=a.deskripsi; agendaStatus.value=a.status; scrollToId("portal-section"); }
     function resetAgenda() { agendaId.value=agendaJudul.value=agendaMulai.value=agendaSelesai.value=agendaLokasi.value=agendaDeskripsi.value=""; }
-    async function savePengurus() { let foto_url = pengurusFotoLama.value, storage_key = ""; const file = pengurusFotoFile.files[0]; if (file) { const up = await uploadToR2(file, "pengurus"); if (up) { foto_url = up.foto_url; storage_key = up.storage_key; } } const out = await apiPost({ action: "savePengurus", data: { id: pengurusId.value, foto_url, storage_key, nama: pengurusNama.value, jabatan: pengurusJabatan.value, urutan_tampil: pengurusUrutan.value } }); if (!out.ok) return alert(out.error); resetPengurus(); await loadData(); }
-    function editPengurus(p) { pengurusId.value=p.id; pengurusFotoLama.value=p.foto_url; pengurusNama.value=p.nama; pengurusJabatan.value=p.jabatan; pengurusUrutan.value=p.urutan_tampil; scrollToId("portal-section"); }
-    function resetPengurus() { pengurusId.value=pengurusFotoLama.value=pengurusNama.value=pengurusJabatan.value=pengurusFotoFile.value=""; pengurusUrutan.value=1; }
+    async function savePengurus() { const out = await apiPost({ action: "savePengurus", data: { id: pengurusId.value, foto_url: pengurusFotoUrl.value, storage_key: "", nama: pengurusNama.value, jabatan: pengurusJabatan.value, urutan_tampil: pengurusUrutan.value } }); if (!out.ok) return alert(out.error); resetPengurus(); await loadData(); }
+    function editPengurus(p) { pengurusId.value=p.id; pengurusFotoUrl.value=p.foto_url; pengurusNama.value=p.nama; pengurusJabatan.value=p.jabatan; pengurusUrutan.value=p.urutan_tampil; scrollToId("portal-section"); }
+    function resetPengurus() { pengurusId.value=pengurusFotoUrl.value=pengurusNama.value=pengurusJabatan.value=""; pengurusUrutan.value=1; }
     async function del(action, id) { if (!confirm("Yakin hapus data ini?")) return; const out = await apiPost({ action, id }); if (!out.ok) return alert(out.error); await loadData(); }
 
     (async function init() { applyRoleUI(); await loadData(); })();
