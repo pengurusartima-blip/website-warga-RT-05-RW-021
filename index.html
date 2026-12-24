@@ -240,14 +240,16 @@
 
           <div class="card" style="margin:0">
             <h3 style="margin-top:0">Login Creator / Pengurus</h3>
-            <div class="row" style="grid-template-columns:1fr">
-              <input id="loginEmail" type="email" placeholder="Email Creator (khusus pembuat web)" />
-              <input id="loginPass" type="password" placeholder="Password Creator atau Kode Pengurus (PGR-...)" />
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn" onclick="loginPortal()">Masuk</button>
-              <button class="btn-outline" onclick="togglePass()">Lihat Password</button>
-            </div>
+            <form onsubmit="event.preventDefault(); loginPortal();">
+              <div class="row" style="grid-template-columns:1fr">
+                <input id="loginEmail" type="email" autocomplete="username" placeholder="Email Creator (khusus pembuat web)" />
+                <input id="loginPass" type="password" autocomplete="current-password" placeholder="Password Creator atau Kode Pengurus (PGR-...)" />
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="submit" class="btn">Masuk</button>
+                <button type="button" class="btn-outline" onclick="togglePass()">Lihat Password</button>
+              </div>
+            </form>
             <p class="muted" style="margin-top:8px">Pengurus yang sudah disetujui Creator cukup mengisi <strong>Kode Pengurus (PGR-...)</strong>.</p>
           </div>
         </div>
@@ -432,6 +434,8 @@
 
       cfg.token = out.token || pass;
       localStorage.setItem("cfg_token", cfg.token);
+      loginEmail.value = "";
+      loginPass.value = "";
       state.user = out.user;
       applyRoleUI();
       await loadData();
