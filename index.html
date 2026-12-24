@@ -229,14 +229,17 @@
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
           <div class="card" style="margin:0">
             <h3 style="margin-top:0">Pendaftaran Akun Pengurus</h3>
-            <div class="row" style="grid-template-columns:1fr">
-              <input id="regNama" placeholder="Nama lengkap pengurus" />
-              <input id="regEmail" type="email" autocomplete="email" placeholder="Email akun pengurus (untuk login)" />
-              <input id="regHp" type="tel" inputmode="numeric" placeholder="No. WA (wajib diawali 08 atau 62)" />
-              <input id="regJabatan" placeholder="Jabatan pengurus (mis. Seksi Keamanan)" />
-              <input id="regPassword" type="password" autocomplete="new-password" placeholder="Buat password akun pengurus" />
-            </div>
-            <button class="btn" onclick="registerPengurus()">Daftar Akun Pengurus</button>
+            <form onsubmit="event.preventDefault(); registerPengurus();">
+              <div class="row" style="grid-template-columns:1fr">
+                <input id="regNama" placeholder="Nama lengkap pengurus" required />
+                <input id="regEmail" type="email" autocomplete="email" placeholder="Email akun pengurus (untuk login)" required />
+                <input id="regHp" type="tel" inputmode="numeric" placeholder="No. WA (wajib diawali 08 atau 62)" required />
+                <input id="regJabatan" placeholder="Jabatan pengurus (mis. Seksi Keamanan)" />
+                <input id="regPassword" type="password" autocomplete="new-password" placeholder="Buat password akun pengurus (min. 6 karakter)" required />
+                <input id="regPasswordConfirm" type="password" autocomplete="new-password" placeholder="Ulangi password akun pengurus" required />
+              </div>
+              <button type="submit" class="btn">Daftar Akun Pengurus</button>
+            </form>
           </div>
 
           <div class="card" style="margin:0">
@@ -251,7 +254,7 @@
                 <button type="button" class="btn-outline" onclick="togglePass()">Lihat Password</button>
               </div>
             </form>
-            <p class="muted" style="margin-top:8px">Pengurus masuk memakai <strong>Email &amp; Password</strong> yang dibuat saat daftar (setelah disetujui Creator).</p>
+            <p class="muted" style="margin-top:8px">Setelah disetujui Creator, pengurus langsung login memakai <strong>Email &amp; Password</strong> yang didaftarkan.</p>
           </div>
         </div>
       </div>
@@ -608,6 +611,7 @@
       const no_hp = normalizeWa(regHp.value);
       const jabatan_diajukan = regJabatan.value.trim();
       const password = regPassword.value;
+      const confirmPassword = regPasswordConfirm.value;
 
       if (!nama || !email || !password) {
         return alert("Nama, email, dan password wajib diisi.");
@@ -615,20 +619,26 @@
       if (!no_hp) {
         return alert("Nomor WA wajib diawali 08 atau 62.");
       }
+      if (password.length < 6) {
+        return alert("Password minimal 6 karakter.");
+      }
+      if (password !== confirmPassword) {
+        return alert("Konfirmasi password tidak sama dengan password.");
+      }
 
       const out = await apiPost({
         action: "registerPengurus",
-        data: { nama, email, no_hp, jabatan_diajukan, password }
+        data: { nama, email, no_hp, jabatan_diajukan, password, confirmPassword }
       });
       alert(out.message || out.error);
       if (out.ok) {
-        regNama.value = regEmail.value = regHp.value = regJabatan.value = regPassword.value = "";
+        regNama.value = regEmail.value = regHp.value = regJabatan.value = regPassword.value = regPasswordConfirm.value = "";
       }
     }
     async function reviewPengurus(id, decision) {
       const out = await apiPost({ action: "reviewPengurus", id, decision });
       if (!out.ok) return alert(out.error);
-      if (out.token) alert(`Disetujui! Kode akses pengurus: ${out.token}`);
+      if (out.token) alert(`Disetujui! Pengurus sekarang bisa login dengan Email & Password (atau Kode: ${out.token}).`);
       await loadData();
     }
     async function createPost() {
