@@ -316,10 +316,34 @@
       }
     }
 
-    async function apiGetHealth() {
-      const res = await fetch(API_URL, { method: 'GET', redirect: 'follow' });
-      const rawText = await res.text();
-      return parseJsonResponse(rawText, res.status);
+    function apiJsonp(action, timeoutMs = 8000) {
+      return new Promise((resolve, reject) => {
+        const cbName = '__rt005_cb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
+        const script = document.createElement('script');
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('JSONP timeout'));
+        }, timeoutMs);
+
+        function cleanup() {
+          clearTimeout(timer);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = (data) => {
+          cleanup();
+          resolve(data);
+        };
+
+        const sep = API_URL.includes('?') ? '&' : '?';
+        script.src = `${API_URL}${sep}action=${encodeURIComponent(action)}&callback=${encodeURIComponent(cbName)}`;
+        script.onerror = () => {
+          cleanup();
+          reject(new Error('JSONP load error'));
+        };
+        document.body.appendChild(script);
+      });
     }
 
     function escapeHtml(s) {
@@ -357,68 +381,80 @@
       el.innerHTML = items.map(formatter).join('');
     }
 
+    function applyPublicData(pub) {
+      if (!pub || !pub.ok) return;
+      if (pub.logoUrl) setSiteLogo(pub.logoUrl);
+
+      const agendas = pub.agendas || [];
+      const activities = pub.activities || [];
+      document.getElementById('statAgenda').textContent = agendas.length;
+      document.getElementById('statActivities').textContent = activities.length;
+
+      renderList('agendaList', agendas, x => `
+        <div class="item">
+          <strong>${escapeHtml(x.title)}</strong>
+          <div class="muted">${escapeHtml(x.date || '')} ${escapeHtml(x.time || '')} · ${escapeHtml(x.location || '')}</div>
+          <div>${escapeHtml(x.description || '')}</div>
+        </div>
+      `, 'Belum ada agenda terpublikasi.');
+
+      renderList('activitiesList', activities, x => `
+        <div class="item">
+          <strong>${escapeHtml(x.title)}</strong>
+          <div class="muted">${escapeHtml(x.date || '')} · ${escapeHtml(x.type || 'Kegiatan')}</div>
+          <div>${escapeHtml(x.description || '')}</div>
+        </div>
+      `, 'Belum ada kegiatan terpublikasi.');
+
+      renderList('patrolList', pub.patrols || [], x => `
+        <div class="item">
+          <strong>${escapeHtml(x.day || '')} — ${escapeHtml(x.time || '')}</strong>
+          <div class="muted">Petugas: ${escapeHtml(x.officers || '-')}</div>
+        </div>
+      `, 'Belum ada jadwal ronda.');
+
+      renderList('garbageList', pub.garbage || [], x => `
+        <div class="item">
+          <strong>${escapeHtml(x.day || '')} — ${escapeHtml(x.time || '')}</strong>
+          <div class="muted">Lokasi: ${escapeHtml(x.location || '-')}</div>
+        </div>
+      `, 'Belum ada jadwal sampah.');
+
+      renderList('officersList', pub.officers || [], x => `
+        <div class="item">
+          <strong>${escapeHtml(x.name || '')}</strong> — <span class="muted">${escapeHtml(x.position || '')}</span>
+          <div>${escapeHtml(x.bio || '')}</div>
+        </div>
+      `, 'Belum ada data pengurus.');
+    }
+
     async function loadPublicSite() {
       try {
         const [pub, stats] = await Promise.all([
           apiPost({ action: 'publicData' }),
           apiPost({ action: 'publicStats' })
         ]);
-
-        if (pub && pub.ok) {
-          if (pub.logoUrl) setSiteLogo(pub.logoUrl);
-
-          const agendas = pub.agendas || [];
-          const activities = pub.activities || [];
-          document.getElementById('statAgenda').textContent = agendas.length;
-          document.getElementById('statActivities').textContent = activities.length;
-
-          renderList('agendaList', agendas, x => `
-            <div class="item">
-              <strong>${escapeHtml(x.title)}</strong>
-              <div class="muted">${escapeHtml(x.date || '')} ${escapeHtml(x.time || '')} · ${escapeHtml(x.location || '')}</div>
-              <div>${escapeHtml(x.description || '')}</div>
-            </div>
-          `, 'Belum ada agenda terpublikasi.');
-
-          renderList('activitiesList', activities, x => `
-            <div class="item">
-              <strong>${escapeHtml(x.title)}</strong>
-              <div class="muted">${escapeHtml(x.date || '')} · ${escapeHtml(x.type || 'Kegiatan')}</div>
-              <div>${escapeHtml(x.description || '')}</div>
-            </div>
-          `, 'Belum ada kegiatan terpublikasi.');
-
-          renderList('patrolList', pub.patrols || [], x => `
-            <div class="item">
-              <strong>${escapeHtml(x.day || '')} — ${escapeHtml(x.time || '')}</strong>
-              <div class="muted">Petugas: ${escapeHtml(x.officers || '-')}</div>
-            </div>
-          `, 'Belum ada jadwal ronda.');
-
-          renderList('garbageList', pub.garbage || [], x => `
-            <div class="item">
-              <strong>${escapeHtml(x.day || '')} — ${escapeHtml(x.time || '')}</strong>
-              <div class="muted">Lokasi: ${escapeHtml(x.location || '-')}</div>
-            </div>
-          `, 'Belum ada jadwal sampah.');
-
-          renderList('officersList', pub.officers || [], x => `
-            <div class="item">
-              <strong>${escapeHtml(x.name || '')}</strong> — <span class="muted">${escapeHtml(x.position || '')}</span>
-              <div>${escapeHtml(x.bio || '')}</div>
-            </div>
-          `, 'Belum ada data pengurus.');
-        }
-
+        applyPublicData(pub);
         if (stats && stats.ok) {
           document.getElementById('statVisits').textContent = stats.total ?? 0;
         }
       } catch (e) {
-        console.error('Gagal memuat data publik via POST, mencoba GET:', e);
         try {
-          const health = await apiGetHealth();
-          if (health && health.ok && health.logoUrl) setSiteLogo(health.logoUrl);
-        } catch (e2) {}
+          const [pub, stats] = await Promise.all([
+            apiJsonp('publicData'),
+            apiJsonp('publicStats')
+          ]);
+          applyPublicData(pub);
+          if (stats && stats.ok) {
+            document.getElementById('statVisits').textContent = stats.total ?? 0;
+          }
+        } catch (e2) {
+          renderList('agendaList', [], () => '', 'Data publik belum dapat dimuat dari server.');
+          renderList('activitiesList', [], () => '', 'Data publik belum dapat dimuat dari server.');
+          renderList('patrolList', [], () => '', 'Belum ada jadwal ronda.');
+          renderList('garbageList', [], () => '', 'Belum ada jadwal sampah.');
+          renderList('officersList', [], () => '', 'Belum ada data pengurus.');
+        }
       }
     }
 
@@ -526,15 +562,8 @@
         document.getElementById('dashboardSection').style.display = 'block';
         await loadAdminData();
       } catch (err) {
-        let getHint = 'GET gagal';
-        try {
-          const g = await apiGetHealth();
-          getHint = g && g.ok ? 'GET ok (200)' : 'GET non-ok';
-        } catch (ge) {
-          getHint = 'GET gagal: ' + ge.message;
-        }
         msg.className = 'msg-err';
-        msg.textContent = `Gagal login: ${err.message} [${getHint} — cek Who has access = Anyone & ekstensi/jaringan].`;
+        msg.textContent = 'Gagal login: ' + err.message + ' (Pastikan deployment Apps Script = Anyone & tidak diblokir ekstensi/jaringan).';
       } finally {
         btn.disabled = false;
       }
