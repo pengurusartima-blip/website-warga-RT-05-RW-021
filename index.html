@@ -12,8 +12,8 @@
     aside { width: 250px; background: #0f172a; color: #fff; padding: 20px 14px; display: flex; flex-direction: column; gap: 6px; }
     aside h2 { font-size: 16px; margin: 0 0 4px; }
     aside .badge { display: inline-block; font-size: 11px; background: var(--pri); padding: 2px 8px; border-radius: 999px; margin-bottom: 12px; }
-    aside button { text-align: left; background: transparent; color: #cbd5e1; border: none; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; }
-    aside button.active, aside button:hover { background: rgba(255,255,255,.12); color: #fff; }
+    aside button, aside a.nav-link { text-align: left; background: transparent; color: #cbd5e1; border: none; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; text-decoration: none; font-size: 14px; }
+    aside button.active, aside button:hover, aside a.nav-link:hover { background: rgba(255,255,255,.12); color: #fff; }
     .main-wrap { flex: 1; display: flex; flex-direction: column; }
     header { background: #fff; border-bottom: 1px solid var(--line); padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
     main { padding: 20px; max-width: 1180px; width: 100%; margin: 0 auto; }
@@ -57,6 +57,7 @@
     <button data-tab="agenda" onclick="switchTab('agenda')">Agenda Warga</button>
     <button data-tab="pengurus" onclick="switchTab('pengurus')">Struktur Pengurus</button>
     <button class="creator-only hidden" data-tab="approval" onclick="switchTab('approval')">Persetujuan Pengurus</button>
+    <a class="nav-link creator-only hidden" href="./creator.html">Buka Dashboard Creator</a>
     <button data-tab="daftar" onclick="switchTab('daftar')">Daftar Pengurus</button>
   </aside>
 
@@ -77,7 +78,6 @@
     </header>
 
     <main>
-      <!-- DASHBOARD INTERNAL: HANYA PENGURUS & CREATOR -->
       <section id="tab-dashboard" class="hidden staff-only">
         <div class="kpis">
           <div class="kpi"><div class="muted">Kegiatan & Info</div><div class="num" id="kpiPosts">0</div></div>
@@ -92,7 +92,6 @@
         </div>
       </section>
 
-      <!-- KEGIATAN & INFO (WARGA BISA LIHAT) -->
       <section id="tab-posts">
         <div class="card staff-only hidden">
           <h3>Tambah Kegiatan / Informasi</h3>
@@ -111,7 +110,6 @@
         <div id="postsList"></div>
       </section>
 
-      <!-- JADWAL RONDA (WARGA BISA LIHAT) -->
       <section id="tab-ronda" class="hidden">
         <div class="card staff-only hidden">
           <h3>Form Jadwal Ronda</h3>
@@ -129,7 +127,6 @@
         <div class="card"><table><thead><tr><th>Tanggal</th><th>Shift</th><th>Pos</th><th>Petugas</th><th>Catatan</th><th class="staff-only hidden">Aksi</th></tr></thead><tbody id="rondaBody"></tbody></table></div>
       </section>
 
-      <!-- JADWAL SAMPAH (WARGA BISA LIHAT) -->
       <section id="tab-sampah" class="hidden">
         <div class="card staff-only hidden">
           <h3>Form Jadwal Sampah</h3>
@@ -147,7 +144,6 @@
         <div class="card"><table><thead><tr><th>Hari/Tanggal</th><th>Waktu</th><th>Zona</th><th>Jenis</th><th>Petugas</th><th class="staff-only hidden">Aksi</th></tr></thead><tbody id="sampahBody"></tbody></table></div>
       </section>
 
-      <!-- AGENDA WARGA (WARGA BISA LIHAT SELURUH DATA) -->
       <section id="tab-agenda" class="hidden">
         <div class="card staff-only hidden">
           <h3>Form Agenda Warga</h3>
@@ -168,7 +164,6 @@
         <div class="card"><table><thead><tr><th>Agenda</th><th>Waktu</th><th>Lokasi</th><th>Status</th><th class="staff-only hidden">Aksi</th></tr></thead><tbody id="agendaBody"></tbody></table></div>
       </section>
 
-      <!-- STRUKTUR PENGURUS (WARGA BISA LIHAT SELURUH DATA; EDIT/HAPUS HANYA CREATOR) -->
       <section id="tab-pengurus" class="hidden">
         <div class="card creator-only hidden">
           <h3>Struktur Pengurus (Khusus Creator)</h3>
@@ -185,7 +180,6 @@
         <div class="grid" id="pengurusList"></div>
       </section>
 
-      <!-- PERSETUJUAN PENGURUS (HANYA CREATOR) -->
       <section id="tab-approval" class="hidden creator-only">
         <div class="card">
           <h3>Antrean Persetujuan Pengurus (Creator)</h3>
@@ -196,7 +190,6 @@
         </div>
       </section>
 
-      <!-- PENDAFTARAN PENGURUS (PUBLIK / WARGA) -->
       <section id="tab-daftar" class="hidden">
         <div class="card">
           <h3>Formulir Pendaftaran Pengurus</h3>
@@ -260,10 +253,7 @@
     cfg.token = inputVal;
     localStorage.setItem("cfg_token", cfg.token);
     const out = await apiPost({ action: "login" });
-    if (!out.ok) {
-      logout();
-      return alert(out.error);
-    }
+    if (!out.ok) { logout(); return alert(out.error); }
     state.user = out.user;
     applyRoleUI();
     await loadData();
@@ -284,12 +274,10 @@
     const role = state.user?.role || "warga";
     const isStaff = role === "pengurus" || role === "creator";
     const isCreator = role === "creator";
-
     document.getElementById("roleBadge").textContent = role.toUpperCase();
     document.getElementById("authBox").classList.toggle("hidden", !!state.user);
     document.getElementById("userBox").classList.toggle("hidden", !state.user);
     document.getElementById("userName").textContent = state.user ? `${state.user.name} (${role})` : "";
-
     document.querySelectorAll(".staff-only").forEach(el => el.classList.toggle("hidden", !isStaff));
     document.querySelectorAll(".creator-only").forEach(el => el.classList.toggle("hidden", !isCreator));
   }
@@ -298,7 +286,6 @@
     const role = state.user?.role || "warga";
     if (tab === "dashboard" && role !== "pengurus" && role !== "creator") return;
     if (tab === "approval" && role !== "creator") return;
-
     document.querySelectorAll("aside button[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
     document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
     document.getElementById("tab-" + tab).classList.remove("hidden");
@@ -323,11 +310,8 @@
   }
 
   function renderAll() {
-    const d = state.data;
-    const dash = d.dashboard || {};
-    const role = state.user?.role || "warga";
-    const isStaff = role === "pengurus" || role === "creator";
-    const isCreator = role === "creator";
+    const d = state.data, dash = d.dashboard || {}, role = state.user?.role || "warga";
+    const isStaff = role === "pengurus" || role === "creator", isCreator = role === "creator";
 
     if (isStaff) {
       kpiPosts.textContent = dash.total_posts ?? (d.posts || []).length;
@@ -381,49 +365,34 @@
   }
 
   async function registerPengurus() {
-    const out = await apiPost({
-      action: "registerPengurus",
-      data: { nama: regNama.value, no_hp: regHp.value, jabatan_diajukan: regJabatan.value, alasan: regAlasan.value }
-    });
+    const out = await apiPost({ action: "registerPengurus", data: { nama: regNama.value, no_hp: regHp.value, jabatan_diajukan: regJabatan.value, alasan: regAlasan.value } });
     alert(out.message || out.error);
     if (out.ok) { regNama.value = regHp.value = regJabatan.value = regAlasan.value = ""; }
   }
-
   async function reviewPengurus(id, decision) {
     const out = await apiPost({ action: "reviewPengurus", id, decision });
     if (!out.ok) return alert(out.error);
     if (out.token) alert(`Disetujui! Kode akses pengurus: ${out.token}`);
     await loadData();
   }
-
   async function createPost() {
     const files = Array.from(postFiles.files || []);
     const photos = postUrls.value.split(",").map(s => s.trim()).filter(Boolean).map((foto_url, urutan) => ({ foto_url, storage_key: "", urutan }));
-    for (const f of files) {
-      const up = await uploadToR2(f, "posts");
-      if (up) photos.push(up);
-    }
-    const out = await apiPost({
-      action: "createPost",
-      data: { tipe: postTipe.value, judul: postJudul.value, waktu_kegiatan: postWaktu.value, deskripsi: postDeskripsi.value, photos }
-    });
+    for (const f of files) { const up = await uploadToR2(f, "posts"); if (up) photos.push(up); }
+    const out = await apiPost({ action: "createPost", data: { tipe: postTipe.value, judul: postJudul.value, waktu_kegiatan: postWaktu.value, deskripsi: postDeskripsi.value, photos } });
     if (!out.ok) return alert(out.error);
     postJudul.value = postDeskripsi.value = postUrls.value = ""; postFiles.value = "";
     await loadData();
   }
-
   async function saveRonda() { const out = await apiPost({ action: "saveRonda", data: { id: rondaId.value, tanggal: rondaTanggal.value, shift_waktu: rondaShift.value, pos_lokasi: rondaPos.value, petugas: rondaPetugas.value, catatan: rondaCatatan.value } }); if (!out.ok) return alert(out.error); resetRonda(); await loadData(); }
   function editRonda(r) { rondaId.value=r.id; rondaTanggal.value=r.tanggal; rondaShift.value=r.shift_waktu; rondaPos.value=r.pos_lokasi; rondaPetugas.value=r.petugas; rondaCatatan.value=r.catatan; }
   function resetRonda() { rondaId.value=rondaTanggal.value=rondaShift.value=rondaPos.value=rondaPetugas.value=rondaCatatan.value=""; }
-
   async function saveSampah() { const out = await apiPost({ action: "saveSampah", data: { id: sampahId.value, hari_atau_tanggal: sampahHari.value, waktu_angkut: sampahWaktu.value, zona: sampahZona.value, jenis_sampah: sampahJenis.value, petugas: sampahPetugas.value } }); if (!out.ok) return alert(out.error); resetSampah(); await loadData(); }
   function editSampah(s) { sampahId.value=s.id; sampahHari.value=s.hari_atau_tanggal; sampahWaktu.value=s.waktu_angkut; sampahZona.value=s.zona; sampahJenis.value=s.jenis_sampah; sampahPetugas.value=s.petugas; }
   function resetSampah() { sampahId.value=sampahHari.value=sampahWaktu.value=sampahZona.value=sampahJenis.value=sampahPetugas.value=""; }
-
   async function saveAgenda() { const out = await apiPost({ action: "saveAgenda", data: { id: agendaId.value, judul_agenda: agendaJudul.value, tanggal_mulai: agendaMulai.value, tanggal_selesai: agendaSelesai.value, lokasi: agendaLokasi.value, deskripsi: agendaDeskripsi.value, status: agendaStatus.value } }); if (!out.ok) return alert(out.error); resetAgenda(); await loadData(); }
   function editAgenda(a) { agendaId.value=a.id; agendaJudul.value=a.judul_agenda; agendaMulai.value=a.tanggal_mulai; agendaSelesai.value=a.tanggal_selesai; agendaLokasi.value=a.lokasi; agendaDeskripsi.value=a.deskripsi; agendaStatus.value=a.status; }
   function resetAgenda() { agendaId.value=agendaJudul.value=agendaMulai.value=agendaSelesai.value=agendaLokasi.value=agendaDeskripsi.value=""; }
-
   async function savePengurus() {
     let foto_url = pengurusFotoLama.value, storage_key = "";
     const file = pengurusFotoFile.files[0];
@@ -433,13 +402,9 @@
   }
   function editPengurus(p) { pengurusId.value=p.id; pengurusFotoLama.value=p.foto_url; pengurusNama.value=p.nama; pengurusJabatan.value=p.jabatan; pengurusUrutan.value=p.urutan_tampil; }
   function resetPengurus() { pengurusId.value=pengurusFotoLama.value=pengurusNama.value=pengurusJabatan.value=pengurusFotoFile.value=""; pengurusUrutan.value=1; }
-
   async function del(action, id) { if (!confirm("Yakin hapus data ini?")) return; const out = await apiPost({ action, id }); if (!out.ok) return alert(out.error); await loadData(); }
 
-  (async function init() {
-    applyRoleUI();
-    await loadData();
-  })();
+  (async function init() { applyRoleUI(); await loadData(); })();
 </script>
 </body>
 </html>
