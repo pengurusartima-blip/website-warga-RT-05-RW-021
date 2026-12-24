@@ -129,20 +129,24 @@
       max-width: 440px;
       padding: 20px;
       border: 1px solid var(--border);
+      max-height: 92vh;
+      overflow-y: auto;
     }
     label { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; }
-    input {
+    input, select {
       width: 100%;
       padding: 8px 10px;
       margin-top: 4px;
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 14px;
+      background: #fff;
     }
     .msg-ok { color: var(--ok); font-size: 13px; margin-top: 8px; }
     .msg-err { color: var(--err); font-size: 13px; margin-top: 8px; }
     #dashboardSection, #creatorLogoPanel { display: none; }
     .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .action-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -164,6 +168,7 @@
       <a href="#patrolSection">Jadwal Ronda</a>
       <a href="#garbageSection">Jadwal Sampah</a>
       <a href="#officersSection">Pengurus</a>
+      <button type="button" id="openRegisterBtn">Daftar Pengurus</button>
       <button type="button" class="primary" id="openLoginBtn">Login Pengurus</button>
       <button type="button" id="logoutBtn" style="display:none;">Keluar</button>
     </nav>
@@ -223,8 +228,8 @@
           <div id="balancesBox" class="muted">Memuat saldo...</div>
         </div>
         <div class="card" style="margin:0;">
-          <h3>Pendaftar Menunggu Persetujuan (Creator)</h3>
-          <div id="pendingBox" class="muted">Hanya tampil untuk role creator.</div>
+          <h3>Pendaftar Menunggu Persetujuan (Creator / Sekretaris)</h3>
+          <div id="pendingBox" class="muted">Hanya tampil untuk creator atau sekretaris.</div>
         </div>
       </div>
     </section>
@@ -271,6 +276,32 @@
           <button type="submit" class="btn btn-primary" id="loginSubmitBtn" style="flex:1;">Masuk</button>
         </div>
         <div id="loginMsg"></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="registerModal" aria-hidden="true">
+    <div class="modal">
+      <div class="row-between">
+        <h3 style="margin:0;">Daftar Akun Pengurus</h3>
+        <button type="button" class="btn" id="closeRegisterBtn">Tutup</button>
+      </div>
+      <form id="registerForm">
+        <label for="regName">Nama Lengkap</label>
+        <input type="text" id="regName" required />
+        <label for="regPosition">Jabatan</label>
+        <input type="text" id="regPosition" required placeholder="Contoh: Bendahara / Seksi Keamanan" />
+        <label for="regEmail">Email</label>
+        <input type="email" id="regEmail" required autocomplete="email" />
+        <label for="regWa">No. WhatsApp</label>
+        <input type="text" id="regWa" required />
+        <label for="regPassword">Password (min. 8 karakter)</label>
+        <input type="password" id="regPassword" minlength="8" required autocomplete="new-password" />
+        <div class="muted" style="margin-top:8px;">Pendaftaran memerlukan izin lokasi (GPS) dan persetujuan pembuat akun atau sekretaris.</div>
+        <div style="margin-top:14px;">
+          <button type="submit" class="btn btn-primary" id="regSubmitBtn" style="width:100%;">Kirim Pendaftaran</button>
+        </div>
+        <div id="registerMsg"></div>
       </form>
     </div>
   </div>
@@ -491,15 +522,23 @@
       }
 
       const pendingBox = document.getElementById('pendingBox');
-      if (currentUser.role === 'creator') {
+      if (['creator', 'secretary'].includes(currentUser.role)) {
         try {
           const pend = await apiPost({ action: 'pendingList', token: currentToken });
           if (pend && pend.ok && pend.pending && pend.pending.length) {
             pendingBox.innerHTML = pend.pending.map(u => `
               <div class="item">
                 <strong>${escapeHtml(u.name)}</strong> (${escapeHtml(u.email)})<br/>
-                <button type="button" class="btn btn-primary" onclick="reviewUser('${escapeHtml(u.id)}', true)">Setujui</button>
-                <button type="button" class="btn btn-danger" onclick="reviewUser('${escapeHtml(u.id)}', false)">Tolak</button>
+                <span class="muted">Jabatan: ${escapeHtml(u.position || '-')} · WA: ${escapeHtml(u.wa || '-')}</span>
+                <div class="action-row">
+                  <select id="role_${escapeHtml(u.id)}" style="max-width:210px;margin-top:0;">
+                    <option value="officer">officer (Petugas)</option>
+                    <option value="treasurer">treasurer (Bendahara)</option>
+                    <option value="secretary">secretary (Sekretaris)</option>
+                  </select>
+                  <button type="button" class="btn btn-primary" onclick="reviewUser('${escapeHtml(u.id)}', true)">Setujui</button>
+                  <button type="button" class="btn btn-danger" onclick="reviewUser('${escapeHtml(u.id)}', false)">Tolak</button>
+                </div>
               </div>
             `).join('');
           } else {
@@ -509,14 +548,34 @@
           pendingBox.textContent = 'Gagal memuat pendaftar: ' + err.message;
         }
       } else {
-        pendingBox.textContent = 'Hanya dapat diakses oleh role creator.';
+        pendingBox.textContent = 'Hanya dapat diakses oleh creator atau sekretaris.';
       }
     }
 
     window.reviewUser = async function(id, approve) {
-      const res = await apiPost({ action: 'reviewRegistration', token: currentToken, id, approve });
-      if (res.ok) loadAdminData();
+      const sel = document.getElementById('role_' + id);
+      const role = sel ? sel.value : 'officer';
+      const res = await apiPost({ action: 'reviewRegistration', token: currentToken, id, approve, role });
+      if (res.ok) {
+        await loadAdminData();
+      } else {
+        alert(res.error || 'Gagal memproses persetujuan.');
+      }
     };
+
+    function getGeoPosition() {
+      return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) {
+          reject(new Error('Browser tidak mendukung geolokasi.'));
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          pos => resolve(pos.coords),
+          () => reject(new Error('Izin lokasi (GPS) wajib diaktifkan untuk mendaftar.')),
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+    }
 
     function readFileAsBase64(file) {
       return new Promise((resolve, reject) => {
@@ -533,6 +592,47 @@
     });
     document.getElementById('closeLoginBtn').addEventListener('click', () => {
       document.getElementById('loginModal').classList.remove('open');
+    });
+
+    document.getElementById('openRegisterBtn').addEventListener('click', () => {
+      document.getElementById('registerMsg').textContent = '';
+      document.getElementById('registerModal').classList.add('open');
+    });
+    document.getElementById('closeRegisterBtn').addEventListener('click', () => {
+      document.getElementById('registerModal').classList.remove('open');
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('registerMsg');
+      const btn = document.getElementById('regSubmitBtn');
+      msg.className = 'muted';
+      msg.textContent = 'Mengambil lokasi & mengirim pendaftaran...';
+      btn.disabled = true;
+
+      try {
+        const coords = await getGeoPosition();
+        const res = await apiPost({
+          action: 'register',
+          name: document.getElementById('regName').value.trim(),
+          position: document.getElementById('regPosition').value.trim(),
+          email: document.getElementById('regEmail').value.trim().toLowerCase(),
+          wa: document.getElementById('regWa').value.trim(),
+          password: document.getElementById('regPassword').value,
+          lat: coords.latitude,
+          lng: coords.longitude,
+          accuracy: coords.accuracy
+        });
+        if (!res.ok) throw new Error(res.error || 'Pendaftaran gagal.');
+        msg.className = 'msg-ok';
+        msg.textContent = res.message || 'Pendaftaran terkirim. Menunggu persetujuan creator atau sekretaris.';
+        e.target.reset();
+      } catch (err) {
+        msg.className = 'msg-err';
+        msg.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -558,6 +658,7 @@
         currentUser = data.user;
         document.getElementById('loginModal').classList.remove('open');
         document.getElementById('openLoginBtn').style.display = 'none';
+        document.getElementById('openRegisterBtn').style.display = 'none';
         document.getElementById('logoutBtn').style.display = 'inline-block';
         document.getElementById('dashboardSection').style.display = 'block';
         await loadAdminData();
@@ -576,6 +677,7 @@
       document.getElementById('dashboardSection').style.display = 'none';
       document.getElementById('logoutBtn').style.display = 'none';
       document.getElementById('openLoginBtn').style.display = 'inline-block';
+      document.getElementById('openRegisterBtn').style.display = 'inline-block';
     });
 
     document.getElementById('refreshAdminBtn').addEventListener('click', loadAdminData);
