@@ -3,358 +3,331 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal & Dashboard Warga RT 05 RW 021</title>
+  <title>Dashboard Creator — Persetujuan Pengurus</title>
   <style>
-    :root { --bg:#f1f5f9; --card:#fff; --ink:#0f172a; --muted:#64748b; --pri:#0f766e; --danger:#b91c1c; --warn:#b45309; --line:#e2e8f0; }
+    :root {
+      --bg:#0b1120; --card:#fff; --ink:#0f172a; --muted:#64748b; --pri:#0f766e;
+      --ok:#059669; --ok-bg:#d1fae5; --ok-ink:#065f46;
+      --bad:#dc2626; --bad-bg:#fee2e2; --bad-ink:#991b1b;
+      --warn-bg:#fef3c7; --warn-ink:#92400e; --line:#e2e8f0;
+    }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--ink); }
-    .layout { display: flex; min-height: 100vh; }
-    aside { width: 255px; background: #0f172a; color: #fff; padding: 20px 14px; display: flex; flex-direction: column; gap: 6px; }
-    .brand { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
-    .brand img { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; background: #fff; }
-    aside h2 { font-size: 15px; margin: 0; }
-    aside .badge { display: inline-block; font-size: 11px; background: var(--pri); padding: 2px 8px; border-radius: 999px; margin-top: 4px; }
-    aside button { text-align: left; background: transparent; color: #cbd5e1; border: none; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; }
-    aside button.active, aside button:hover { background: rgba(255,255,255,.12); color: #fff; }
-    .main-wrap { flex: 1; display: flex; flex-direction: column; }
-    header { background: #fff; border-bottom: 1px solid var(--line); padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
-    main { padding: 20px; max-width: 1180px; width: 100%; margin: 0 auto; }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
-    .kpi .num { font-size: 24px; font-weight: 700; color: var(--pri); }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
-    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 10px; }
-    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; }
-    textarea { min-height: 85px; }
-    button.btn { background: var(--pri); color: #fff; border: none; padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
-    button.btn-danger { background: var(--danger); }
-    button.btn-warn { background: var(--warn); }
-    button.btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--line); }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { border-bottom: 1px solid var(--line); padding: 10px; text-align: left; vertical-align: top; font-size: 14px; }
-    .gallery { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-    .gallery img { width: 110px; height: 80px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
-    .avatar { width: 84px; height: 84px; object-fit: cover; border-radius: 50%; border: 2px solid var(--pri); }
-    .muted { color: var(--muted); font-size: 13px; }
+    body { margin: 0; background: #f1f5f9; color: var(--ink); }
     .hidden { display: none !important; }
-    .pill { padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-    .pill-pending { background: #fef3c7; color: #92400e; }
-    .pill-approved { background: #d1fae5; color: #065f46; }
-    .pill-rejected { background: #fee2e2; color: #991b1b; }
-    @media (max-width: 820px) { .layout { flex-direction: column; } aside { width: 100%; flex-direction: row; flex-wrap: wrap; } }
+
+    .login-wrap {
+      min-height: 100vh; display: grid; place-items: center; padding: 20px;
+      background: linear-gradient(135deg, #0b1120 0%, #134e4a 100%);
+    }
+    .login-card {
+      width: 100%; max-width: 430px; background: #fff; border-radius: 16px;
+      padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,.25);
+    }
+    .badge {
+      display: inline-block; background: var(--pri); color: #fff;
+      font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+    }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .input-row { display: flex; gap: 8px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--line);
+      border-radius: 10px; font-size: 14px;
+    }
+
+    header {
+      background: var(--bg); color: #fff; padding: 16px 24px;
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+    }
+    main { max-width: 1160px; margin: 24px auto; padding: 0 18px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+    .kpi .label { font-size: 13px; color: var(--muted); }
+    .kpi .val { font-size: 28px; font-weight: 800; margin-top: 4px; color: var(--pri); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-bottom: 14px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    button, a.btn-ghost {
+      border: none; border-radius: 10px; padding: 9px 14px;
+      font-weight: 600; cursor: pointer; font-size: 13px; text-decoration: none;
+    }
+    .btn-pri { background: var(--pri); color: #fff; }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-bad { background: var(--bad); color: #fff; }
+    .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+    .btn-ghost { background: rgba(255,255,255,.12); color: #fff; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-size: 14px; }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .pill-pending { background: var(--warn-bg); color: var(--warn-ink); }
+    .pill-approved { background: var(--ok-bg); color: var(--ok-ink); }
+    .pill-rejected { background: var(--bad-bg); color: var(--bad-ink); }
+    .muted { color: var(--muted); font-size: 13px; }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 6px; }
   </style>
 </head>
 <body>
-<div class="layout">
-  <aside>
-    <div class="brand">
-      <img id="siteLogo" src="" alt="Logo" class="hidden" />
-      <div>
-        <h2>Portal Warga</h2>
-        <span class="badge" id="roleBadge">WARGA</span>
-      </div>
-    </div>
-    <button class="staff-only hidden" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard Pengurus</button>
-    <button class="active" data-tab="posts" onclick="switchTab('posts')">Kegiatan & Info</button>
-    <button data-tab="ronda" onclick="switchTab('ronda')">Jadwal Ronda</button>
-    <button data-tab="sampah" onclick="switchTab('sampah')">Jadwal Sampah</button>
-    <button data-tab="agenda" onclick="switchTab('agenda')">Agenda Warga</button>
-    <button data-tab="pengurus" onclick="switchTab('pengurus')">Struktur Pengurus</button>
-    <button class="creator-only hidden" data-tab="approval" onclick="switchTab('approval')">Persetujuan Pengurus</button>
-    <button data-tab="daftar" onclick="switchTab('daftar')">Daftar Pengurus</button>
-  </aside>
 
-  <div class="main-wrap">
+  <!-- LOGIN CREATOR -->
+  <section id="loginView" class="login-wrap">
+    <div class="login-card">
+      <span class="badge">CREATOR LOGIN</span>
+      <h1 style="margin:10px 0 6px;font-size:22px">Persetujuan Pengurus</h1>
+      <p class="muted">Masuk menggunakan akun Creator untuk menyetujui atau tidak menyetujui pendaftar pengurus.</p>
+
+      <div class="field">
+        <label for="emailInput">Email Creator</label>
+        <input id="emailInput" type="email" value="pengurusartima@gmail.com" autocomplete="username" />
+      </div>
+
+      <div class="field">
+        <label for="passInput">Password Creator</label>
+        <div class="input-row">
+          <input id="passInput" type="password" value="Izzatinnasadira021@**" autocomplete="current-password" />
+          <button type="button" class="btn-outline" onclick="togglePass()">Lihat</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="gasUrlInput">URL Web App Google Apps Script (/exec)</label>
+        <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+
+      <button type="button" class="btn-pri" style="width:100%" onclick="loginCreator()">Masuk Dashboard Creator</button>
+      <p id="loginError" class="muted" style="color:#dc2626;margin-top:10px"></p>
+    </div>
+  </section>
+
+  <!-- DASHBOARD CREATOR -->
+  <section id="dashView" class="hidden">
     <header>
-      <div id="authBox" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <input id="loginEmail" type="email" placeholder="Email Creator (opsional)" style="width:185px" />
-        <input id="loginPass" type="password" placeholder="Password / Kode Pengurus" style="width:185px" />
-        <button class="btn" onclick="login()">Masuk</button>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <h2 style="margin:0;font-size:18px">Dashboard Creator</h2>
+        <span class="badge" id="creatorEmailBadge">pengurusartima@gmail.com</span>
       </div>
-      <div id="userBox" class="hidden" style="display:flex;gap:10px;align-items:center">
-        <strong id="userName"></strong>
-        <button class="btn btn-outline" onclick="logout()">Keluar</button>
-      </div>
-      <div style="display:flex;gap:8px">
-        <button class="btn btn-outline" onclick="loadData()">Refresh</button>
-        <button class="btn btn-outline staff-only hidden" onclick="openConfig()">Pengaturan GAS & R2</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <a class="btn-ghost" href="./index.html">Portal Warga</a>
+        <button class="btn-ghost" onclick="loadRegistrations()">Refresh</button>
+        <button class="btn-ghost" onclick="changeGasUrl()">Ubah URL GAS</button>
+        <button class="btn-ghost" onclick="logoutCreator()">Keluar</button>
       </div>
     </header>
 
     <main>
-      <section id="tab-dashboard" class="hidden staff-only">
-        <div class="kpis">
-          <div class="kpi"><div class="muted">Kegiatan & Info</div><div class="num" id="kpiPosts">0</div></div>
-          <div class="kpi"><div class="muted">Jadwal Ronda</div><div class="num" id="kpiRonda">0</div></div>
-          <div class="kpi"><div class="muted">Jadwal Sampah</div><div class="num" id="kpiSampah">0</div></div>
-          <div class="kpi"><div class="muted">Agenda Warga</div><div class="num" id="kpiAgenda">0</div></div>
-          <div class="kpi creator-only hidden"><div class="muted">Pending Pengurus</div><div class="num" id="kpiPending">0</div></div>
-        </div>
-        <div class="card">
-          <h3>Dashboard Pengurus</h3>
-          <p class="muted">Kelola kegiatan & informasi, jadwal ronda, jadwal sampah, serta agenda warga. Persetujuan pengurus dan perubahan struktur pengurus khusus Creator.</p>
-        </div>
-      </section>
+      <div class="kpis">
+        <div class="kpi"><div class="label">Total Pendaftar</div><div class="val" id="kpiTotal">0</div></div>
+        <div class="kpi"><div class="label">Menunggu Persetujuan</div><div class="val" id="kpiPending" style="color:#b45309">0</div></div>
+        <div class="kpi"><div class="label">Disetujui</div><div class="val" id="kpiApproved" style="color:#059669">0</div></div>
+        <div class="kpi"><div class="label">Tidak Disetujui</div><div class="val" id="kpiRejected" style="color:#dc2626">0</div></div>
+      </div>
 
-      <section id="tab-posts">
-        <div class="card staff-only hidden">
-          <h3>Tambah Kegiatan / Informasi</h3>
-          <div class="row">
-            <select id="postTipe"><option value="kegiatan">Kegiatan</option><option value="informasi">Informasi</option><option value="berita">Berita</option></select>
-            <input id="postJudul" placeholder="Judul kegiatan / informasi" />
-            <input id="postWaktu" type="datetime-local" />
+      <div class="card">
+        <div class="toolbar">
+          <div class="filters">
+            <select id="statusFilter" onchange="renderTable()" style="width:180px">
+              <option value="all">Semua Status</option>
+              <option value="pending">Pending</option>
+              <option value="approved">Disetujui</option>
+              <option value="rejected">Tidak Disetujui</option>
+            </select>
+            <input id="searchInput" oninput="renderTable()" placeholder="Cari nama, no. HP, jabatan..." style="width:240px" />
           </div>
-          <textarea id="postDeskripsi" placeholder="Deskripsi kegiatan / berita..."></textarea>
-          <div class="row" style="margin-top:10px">
-            <input id="postFiles" type="file" accept="image/*" multiple />
-            <input id="postUrls" placeholder="Atau URL foto (pisah koma, opsional)" />
-          </div>
-          <button class="btn" onclick="createPost()">Publikasikan</button>
+          <div class="muted" id="syncInfo">Siap</div>
         </div>
-        <div id="postsList"></div>
-      </section>
 
-      <section id="tab-ronda" class="hidden">
-        <div class="card staff-only hidden">
-          <h3>Form Jadwal Ronda</h3>
-          <input type="hidden" id="rondaId" />
-          <div class="row">
-            <input id="rondaTanggal" type="date" />
-            <input id="rondaShift" placeholder="Shift (22.00 - 04.00)" />
-            <input id="rondaPos" placeholder="Pos / Blok" />
-            <input id="rondaPetugas" placeholder="Petugas" />
-          </div>
-          <input id="rondaCatatan" placeholder="Catatan" style="margin-bottom:10px" />
-          <button class="btn" onclick="saveRonda()">Simpan</button>
-          <button class="btn btn-outline" onclick="resetRonda()">Reset</button>
-        </div>
-        <div class="card"><table><thead><tr><th>Tanggal</th><th>Shift</th><th>Pos</th><th>Petugas</th><th>Catatan</th><th class="staff-only hidden">Aksi</th></tr></thead><tbody id="rondaBody"></tbody></table></div>
-      </section>
-
-      <section id="tab-sampah" class="hidden">
-        <div class="card staff-only hidden">
-          <h3>Form Jadwal Sampah</h3>
-          <input type="hidden" id="sampahId" />
-          <div class="row">
-            <input id="sampahHari" placeholder="Hari / Tanggal" />
-            <input id="sampahWaktu" placeholder="Jam angkut" />
-            <input id="sampahZona" placeholder="Zona / RT-RW" />
-            <input id="sampahJenis" placeholder="Jenis sampah" />
-            <input id="sampahPetugas" placeholder="Petugas / Armada" />
-          </div>
-          <button class="btn" onclick="saveSampah()">Simpan</button>
-          <button class="btn btn-outline" onclick="resetSampah()">Reset</button>
-        </div>
-        <div class="card"><table><thead><tr><th>Hari/Tanggal</th><th>Waktu</th><th>Zona</th><th>Jenis</th><th>Petugas</th><th class="staff-only hidden">Aksi</th></tr></thead><tbody id="sampahBody"></tbody></table></div>
-      </section>
-
-      <section id="tab-agenda" class="hidden">
-        <div class="card staff-only hidden">
-          <h3>Form Agenda Warga</h3>
-          <input type="hidden" id="agendaId" />
-          <div class="row">
-            <input id="agendaJudul" placeholder="Judul agenda" />
-            <input id="agendaMulai" type="datetime-local" />
-            <input id="agendaSelesai" type="datetime-local" />
-            <input id="agendaLokasi" placeholder="Lokasi" />
-          </div>
-          <textarea id="agendaDeskripsi" placeholder="Deskripsi agenda"></textarea>
-          <div class="row" style="margin-top:10px">
-            <select id="agendaStatus"><option value="publish">Publish</option><option value="draft">Draft</option><option value="selesai">Selesai</option><option value="batal">Batal</option></select>
-          </div>
-          <button class="btn" onclick="saveAgenda()">Simpan</button>
-          <button class="btn btn-outline" onclick="resetAgenda()">Reset</button>
-        </div>
-        <div class="card"><table><thead><tr><th>Agenda</th><th>Waktu</th><th>Lokasi</th><th>Status</th><th class="staff-only hidden">Aksi</th></tr></thead><tbody id="agendaBody"></tbody></table></div>
-      </section>
-
-      <section id="tab-pengurus" class="hidden">
-        <div class="card creator-only hidden">
-          <h3>Struktur Pengurus (Khusus Creator)</h3>
-          <input type="hidden" id="pengurusId" /><input type="hidden" id="pengurusFotoLama" />
-          <div class="row">
-            <input id="pengurusNama" placeholder="Nama lengkap" />
-            <input id="pengurusJabatan" placeholder="Jabatan" />
-            <input id="pengurusUrutan" type="number" value="1" />
-            <input id="pengurusFotoFile" type="file" accept="image/*" />
-          </div>
-          <button class="btn" onclick="savePengurus()">Simpan Pengurus</button>
-          <button class="btn btn-outline" onclick="resetPengurus()">Reset</button>
-        </div>
-        <div class="grid" id="pengurusList"></div>
-      </section>
-
-      <section id="tab-approval" class="hidden creator-only">
-        <div class="card">
-          <h3>Antrean Persetujuan Pengurus (Creator)</h3>
+        <div style="overflow-x:auto">
           <table>
-            <thead><tr><th>Nama</th><th>No. HP</th><th>Jabatan</th><th>Alasan</th><th>Status</th><th>Kode Akses</th><th>Aksi</th></tr></thead>
-            <tbody id="approvalBody"></tbody>
+            <thead>
+              <tr>
+                <th>Nama</th>
+                <th>No. HP</th>
+                <th>Jabatan Diajukan</th>
+                <th>Alasan</th>
+                <th>Status</th>
+                <th>Kode Akses</th>
+                <th>Keputusan Creator</th>
+              </tr>
+            </thead>
+            <tbody id="regBody"></tbody>
           </table>
         </div>
-      </section>
-
-      <section id="tab-daftar" class="hidden">
-        <div class="card">
-          <h3>Formulir Pendaftaran Pengurus</h3>
-          <div class="row">
-            <input id="regNama" placeholder="Nama lengkap" />
-            <input id="regHp" placeholder="No. WhatsApp / HP" />
-            <input id="regJabatan" placeholder="Jabatan yang diajukan" />
-          </div>
-          <textarea id="regAlasan" placeholder="Alasan / pengalaman mengurus warga..."></textarea>
-          <button class="btn" style="margin-top:10px" onclick="registerPengurus()">Kirim Pendaftaran</button>
-        </div>
-      </section>
+      </div>
     </main>
-  </div>
-</div>
+  </section>
 
-<script>
-  const DEFAULT_GAS_URL = "GANTI_DENGAN_URL_WEB_APP_GAS_ANDA";
-  let cfg = {
-    gasUrl: localStorage.getItem("cfg_gas_url") || DEFAULT_GAS_URL,
-    r2Endpoint: localStorage.getItem("cfg_r2_url") || "",
-    token: localStorage.getItem("cfg_token") || ""
-  };
-  let state = { user: null, data: {} };
+  <script>
+    const CFG_KEY = "creator_approval_cfg_v1";
+    let cfg = JSON.parse(localStorage.getItem(CFG_KEY) || "{}");
+    let registrations = [];
 
-  function openConfig() {
-    if (!["pengurus", "creator"].includes(state.user?.role)) return;
-    const g = prompt("URL Web App GAS:", cfg.gasUrl);
-    if (g !== null) cfg.gasUrl = g.trim();
-    const r = prompt("URL Endpoint Cloudflare R2 (opsional):", cfg.r2Endpoint);
-    if (r !== null) cfg.r2Endpoint = r.trim();
-    localStorage.setItem("cfg_gas_url", cfg.gasUrl);
-    localStorage.setItem("cfg_r2_url", cfg.r2Endpoint);
-    loadData();
-  }
-
-  async function apiPost(payload) {
-    const res = await fetch(cfg.gasUrl, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ ...payload, token: cfg.token })
-    });
-    return res.json();
-  }
-
-  async function uploadToR2(file, folder) {
-    if (!cfg.r2Endpoint) return null;
-    const res = await fetch(cfg.r2Endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ filename: file.name, contentType: file.type, folder })
-    });
-    const { uploadUrl, publicUrl, key } = await res.json();
-    await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
-    return { foto_url: publicUrl, storage_key: key };
-  }
-
-  async function login() {
-    const email = loginEmail.value.trim();
-    const pass = loginPass.value.trim();
-    if (!pass) return alert("Masukkan password Creator atau kode akses pengurus.");
-    const res = await fetch(cfg.gasUrl, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(email ? { action: "login", email, password: pass } : { action: "login", token: pass })
-    });
-    const out = await res.json();
-    if (!out.ok) return alert(out.error);
-    cfg.token = out.token || pass;
-    localStorage.setItem("cfg_token", cfg.token);
-    state.user = out.user;
-    applyRoleUI();
-    await loadData();
-    switchTab("dashboard");
-  }
-
-  function logout() {
-    cfg.token = "";
-    localStorage.removeItem("cfg_token");
-    state.user = null;
-    const cur = document.querySelector("aside button.active")?.dataset.tab || "posts";
-    if (cur === "dashboard" || cur === "approval") switchTab("posts");
-    applyRoleUI();
-    loadData();
-  }
-
-  function applyRoleUI() {
-    const role = state.user?.role || "warga";
-    const isStaff = role === "pengurus" || role === "creator";
-    const isCreator = role === "creator";
-    roleBadge.textContent = role.toUpperCase();
-    authBox.classList.toggle("hidden", !!state.user);
-    userBox.classList.toggle("hidden", !state.user);
-    userName.textContent = state.user ? `${state.user.name} (${role})` : "";
-    document.querySelectorAll(".staff-only").forEach(el => el.classList.toggle("hidden", !isStaff));
-    document.querySelectorAll(".creator-only").forEach(el => el.classList.toggle("hidden", !isCreator));
-  }
-
-  function switchTab(tab) {
-    const role = state.user?.role || "warga";
-    if (tab === "dashboard" && role !== "pengurus" && role !== "creator") return;
-    if (tab === "approval" && role !== "creator") return;
-    document.querySelectorAll("aside button[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-    document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
-    document.getElementById("tab-" + tab).classList.remove("hidden");
-  }
-
-  async function loadData() {
-    if (!cfg.gasUrl || cfg.gasUrl.includes("GANTI_DENGAN_URL")) return;
-    const sep = cfg.gasUrl.includes("?") ? "&" : "?";
-    const res = await fetch(`${cfg.gasUrl}${sep}token=${encodeURIComponent(cfg.token)}`);
-    const out = await res.json();
-    if (!out.ok) return alert(out.error);
-    if (out.siteLogoUrl) { siteLogo.src = out.siteLogoUrl; siteLogo.classList.remove("hidden"); }
-    state.user = out.user || null;
-    state.data = out;
-    applyRoleUI();
-    renderAll();
-  }
-
-  function copyCode(code) { navigator.clipboard?.writeText(code); alert("Kode disalin: " + code); }
-
-  function renderAll() {
-    const d = state.data, dash = d.dashboard || {}, role = state.user?.role || "warga";
-    const isStaff = role === "pengurus" || role === "creator", isCreator = role === "creator";
-    if (isStaff) {
-      kpiPosts.textContent = dash.total_posts ?? (d.posts || []).length;
-      kpiRonda.textContent = dash.total_ronda ?? (d.ronda || []).length;
-      kpiSampah.textContent = dash.total_sampah ?? (d.sampah || []).length;
-      kpiAgenda.textContent = dash.total_agenda ?? (d.agenda || []).length;
-      if (isCreator) kpiPending.textContent = dash.total_pending ?? (d.registrations || []).filter(r => r.status === "pending").length;
+    function saveCfg() {
+      localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
     }
-    postsList.innerHTML = (d.posts || []).map(p => `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><div><span class="muted">[${(p.tipe||"").toUpperCase()}] ${p.waktu_kegiatan||""}</span><h3 style="margin:4px 0">${p.judul||""}</h3></div>${isStaff ? `<button class="btn btn-danger" onclick="del('deletePost','${p.id}')">Hapus</button>` : ""}</div><p>${p.deskripsi||""}</p><div class="gallery">${(p.photos||[]).map(ph => `<img src="${ph.foto_url}" alt="foto"/>`).join("")}</div></div>`).join("") || `<div class="card muted">Belum ada kegiatan atau informasi.</div>`;
-    rondaBody.innerHTML = (d.ronda || []).map(r => `<tr><td>${r.tanggal||""}</td><td>${r.shift_waktu||""}</td><td>${r.pos_lokasi||""}</td><td>${r.petugas||""}</td><td>${r.catatan||""}</td>${isStaff ? `<td><button class="btn btn-outline" onclick='editRonda(${JSON.stringify(r)})'>Edit</button> <button class="btn btn-danger" onclick="del('deleteRonda','${r.id}')">Hapus</button></td>` : ""}</tr>`).join("") || `<tr><td colspan="6" class="muted">Belum ada jadwal ronda.</td></tr>`;
-    sampahBody.innerHTML = (d.sampah || []).map(s => `<tr><td>${s.hari_atau_tanggal||""}</td><td>${s.waktu_angkut||""}</td><td>${s.zona||""}</td><td>${s.jenis_sampah||""}</td><td>${s.petugas||""}</td>${isStaff ? `<td><button class="btn btn-outline" onclick='editSampah(${JSON.stringify(s)})'>Edit</button> <button class="btn btn-danger" onclick="del('deleteSampah','${s.id}')">Hapus</button></td>` : ""}</tr>`).join("") || `<tr><td colspan="6" class="muted">Belum ada jadwal sampah.</td></tr>`;
-    agendaBody.innerHTML = (d.agenda || []).map(a => `<tr><td><strong>${a.judul_agenda||""}</strong><div class="muted">${a.deskripsi||""}</div></td><td>${a.tanggal_mulai||""}</td><td>${a.lokasi||""}</td><td>${a.status||""}</td>${isStaff ? `<td><button class="btn btn-outline" onclick='editAgenda(${JSON.stringify(a)})'>Edit</button> <button class="btn btn-danger" onclick="del('deleteAgenda','${a.id}')">Hapus</button></td>` : ""}</tr>`).join("") || `<tr><td colspan="5" class="muted">Belum ada agenda warga.</td></tr>`;
-    pengurusList.innerHTML = (d.pengurus || []).map(p => `<div class="card" style="text-align:center"><img class="avatar" src="${p.foto_url || state.data.siteLogoUrl || ""}" alt="${p.nama}" /><h4 style="margin:8px 0 2px">${p.nama||""}</h4><div class="muted">${p.jabatan||""}</div>${isCreator ? `<div style="margin-top:10px"><button class="btn btn-outline" onclick='editPengurus(${JSON.stringify(p)})'>Edit</button> <button class="btn btn-danger" onclick="del('deletePengurus','${p.id}')">Hapus</button></div>` : ""}</div>`).join("") || `<div class="card muted">Belum ada struktur pengurus.</div>`;
-    if (isCreator) {
-      approvalBody.innerHTML = (d.registrations || []).map(u => `<tr><td>${u.nama||""}</td><td>${u.no_hp||""}</td><td>${u.jabatan_diajukan||""}</td><td>${u.alasan||""}</td><td><span class="pill pill-${u.status}">${u.status}</span></td><td>${u.token ? `<code>${u.token}</code> <button class="btn btn-outline" onclick="copyCode('${u.token}')">Salin</button>` : "-"}</td><td><button class="btn" onclick="reviewPengurus('${u.id}','approved')">Setujui</button> <button class="btn btn-warn" onclick="reviewPengurus('${u.id}','rejected')">Tolak</button></td></tr>`).join("") || `<tr><td colspan="7" class="muted">Belum ada pendaftar pengurus.</td></tr>`;
+
+    function togglePass() {
+      passInput.type = passInput.type === "password" ? "text" : "password";
     }
-  }
 
-  async function registerPengurus() { const out = await apiPost({ action: "registerPengurus", data: { nama: regNama.value, no_hp: regHp.value, jabatan_diajukan: regJabatan.value, alasan: regAlasan.value } }); alert(out.message || out.error); if (out.ok) regNama.value = regHp.value = regJabatan.value = regAlasan.value = ""; }
-  async function reviewPengurus(id, decision) { const out = await apiPost({ action: "reviewPengurus", id, decision }); if (!out.ok) return alert(out.error); if (out.token) alert(`Disetujui! Kode akses pengurus: ${out.token}`); await loadData(); }
-  async function createPost() { const files = Array.from(postFiles.files || []); const photos = postUrls.value.split(",").map(s => s.trim()).filter(Boolean).map((foto_url, urutan) => ({ foto_url, storage_key: "", urutan })); for (const f of files) { const up = await uploadToR2(f, "posts"); if (up) photos.push(up); } const out = await apiPost({ action: "createPost", data: { tipe: postTipe.value, judul: postJudul.value, waktu_kegiatan: postWaktu.value, deskripsi: postDeskripsi.value, photos } }); if (!out.ok) return alert(out.error); postJudul.value = postDeskripsi.value = postUrls.value = ""; postFiles.value = ""; await loadData(); }
-  async function saveRonda() { const out = await apiPost({ action: "saveRonda", data: { id: rondaId.value, tanggal: rondaTanggal.value, shift_waktu: rondaShift.value, pos_lokasi: rondaPos.value, petugas: rondaPetugas.value, catatan: rondaCatatan.value } }); if (!out.ok) return alert(out.error); resetRonda(); await loadData(); }
-  function editRonda(r) { rondaId.value=r.id; rondaTanggal.value=r.tanggal; rondaShift.value=r.shift_waktu; rondaPos.value=r.pos_lokasi; rondaPetugas.value=r.petugas; rondaCatatan.value=r.catatan; }
-  function resetRonda() { rondaId.value=rondaTanggal.value=rondaShift.value=rondaPos.value=rondaPetugas.value=rondaCatatan.value=""; }
-  async function saveSampah() { const out = await apiPost({ action: "saveSampah", data: { id: sampahId.value, hari_atau_tanggal: sampahHari.value, waktu_angkut: sampahWaktu.value, zona: sampahZona.value, jenis_sampah: sampahJenis.value, petugas: sampahPetugas.value } }); if (!out.ok) return alert(out.error); resetSampah(); await loadData(); }
-  function editSampah(s) { sampahId.value=s.id; sampahHari.value=s.hari_atau_tanggal; sampahWaktu.value=s.waktu_angkut; sampahZona.value=s.zona; sampahJenis.value=s.jenis_sampah; sampahPetugas.value=s.petugas; }
-  function resetSampah() { sampahId.value=sampahHari.value=sampahWaktu.value=sampahZona.value=sampahJenis.value=sampahPetugas.value=""; }
-  async function saveAgenda() { const out = await apiPost({ action: "saveAgenda", data: { id: agendaId.value, judul_agenda: agendaJudul.value, tanggal_mulai: agendaMulai.value, tanggal_selesai: agendaSelesai.value, lokasi: agendaLokasi.value, deskripsi: agendaDeskripsi.value, status: agendaStatus.value } }); if (!out.ok) return alert(out.error); resetAgenda(); await loadData(); }
-  function editAgenda(a) { agendaId.value=a.id; agendaJudul.value=a.judul_agenda; agendaMulai.value=a.tanggal_mulai; agendaSelesai.value=a.tanggal_selesai; agendaLokasi.value=a.lokasi; agendaDeskripsi.value=a.deskripsi; agendaStatus.value=a.status; }
-  function resetAgenda() { agendaId.value=agendaJudul.value=agendaMulai.value=agendaSelesai.value=agendaLokasi.value=agendaDeskripsi.value=""; }
-  async function savePengurus() { let foto_url = pengurusFotoLama.value, storage_key = ""; const file = pengurusFotoFile.files[0]; if (file) { const up = await uploadToR2(file, "pengurus"); if (up) { foto_url = up.foto_url; storage_key = up.storage_key; } } const out = await apiPost({ action: "savePengurus", data: { id: pengurusId.value, foto_url, storage_key, nama: pengurusNama.value, jabatan: pengurusJabatan.value, urutan_tampil: pengurusUrutan.value } }); if (!out.ok) return alert(out.error); resetPengurus(); await loadData(); }
-  function editPengurus(p) { pengurusId.value=p.id; pengurusFotoLama.value=p.foto_url; pengurusNama.value=p.nama; pengurusJabatan.value=p.jabatan; pengurusUrutan.value=p.urutan_tampil; }
-  function resetPengurus() { pengurusId.value=pengurusFotoLama.value=pengurusNama.value=pengurusJabatan.value=pengurusFotoFile.value=""; pengurusUrutan.value=1; }
-  async function del(action, id) { if (!confirm("Yakin hapus data ini?")) return; const out = await apiPost({ action, id }); if (!out.ok) return alert(out.error); await loadData(); }
+    async function apiPost(payload) {
+      const res = await fetch(cfg.gasUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ ...payload, token: cfg.token })
+      });
+      return res.json();
+    }
 
-  (async function init() { applyRoleUI(); await loadData(); })();
-</script>
+    async function loginCreator() {
+      const email = emailInput.value.trim();
+      const password = passInput.value.trim();
+      const gasUrl = gasUrlInput.value.trim();
+      loginError.textContent = "";
+
+      if (!email || !password || !gasUrl) {
+        loginError.textContent = "Email, password, dan URL Web App GAS wajib diisi.";
+        return;
+      }
+
+      cfg = { email, gasUrl, token: "" };
+      saveCfg();
+
+      try {
+        const res = await fetch(gasUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "login", email, password })
+        });
+        const out = await res.json();
+        if (!out.ok || out.user?.role !== "creator") {
+          loginError.textContent = out.error || "Login Creator gagal.";
+          return;
+        }
+        cfg.token = out.token;
+        saveCfg();
+        creatorEmailBadge.textContent = email;
+        loginView.classList.add("hidden");
+        dashView.classList.remove("hidden");
+        await loadRegistrations();
+      } catch (err) {
+        loginError.textContent = "Gagal terhubung ke GAS: " + err.message;
+      }
+    }
+
+    function logoutCreator() {
+      cfg.token = "";
+      saveCfg();
+      dashView.classList.add("hidden");
+      loginView.classList.remove("hidden");
+    }
+
+    function changeGasUrl() {
+      const next = prompt("Masukkan URL Web App GAS (/exec):", cfg.gasUrl || "");
+      if (next === null) return;
+      cfg.gasUrl = next.trim();
+      saveCfg();
+      loadRegistrations();
+    }
+
+    async function loadRegistrations() {
+      if (!cfg.gasUrl || !cfg.token) return;
+      syncInfo.textContent = "Memuat data...";
+      try {
+        const sep = cfg.gasUrl.includes("?") ? "&" : "?";
+        const res = await fetch(`${cfg.gasUrl}${sep}token=${encodeURIComponent(cfg.token)}`);
+        const out = await res.json();
+        if (!out.ok) {
+          syncInfo.textContent = out.error || "Gagal memuat.";
+          return;
+        }
+        registrations = out.registrations || [];
+        updateKpis();
+        renderTable();
+        syncInfo.textContent = `Update: ${new Date().toLocaleTimeString("id-ID")}`;
+      } catch (err) {
+        syncInfo.textContent = "Error: " + err.message;
+      }
+    }
+
+    function updateKpis() {
+      kpiTotal.textContent = registrations.length;
+      kpiPending.textContent = registrations.filter(r => r.status === "pending").length;
+      kpiApproved.textContent = registrations.filter(r => r.status === "approved").length;
+      kpiRejected.textContent = registrations.filter(r => r.status === "rejected").length;
+    }
+
+    function statusLabel(st) {
+      if (st === "approved") return "Disetujui";
+      if (st === "rejected") return "Tidak Disetujui";
+      return "Pending";
+    }
+
+    function renderTable() {
+      const f = statusFilter.value;
+      const q = searchInput.value.trim().toLowerCase();
+      const rows = registrations.filter(r => {
+        const matchStatus = f === "all" || r.status === f;
+        const text = `${r.nama} ${r.no_hp} ${r.jabatan_diajukan} ${r.alasan || ""}`.toLowerCase();
+        return matchStatus && (!q || text.includes(q));
+      });
+
+      if (!rows.length) {
+        regBody.innerHTML = `<tr><td colspan="7" class="muted" style="text-align:center">Belum ada pendaftar pengurus.</td></tr>`;
+        return;
+      }
+
+      regBody.innerHTML = rows.map(r => `
+        <tr>
+          <td><strong>${esc(r.nama)}</strong><div class="muted">${esc(r.id)}</div></td>
+          <td>${esc(r.no_hp)}</td>
+          <td>${esc(r.jabatan_diajukan)}</td>
+          <td>${esc(r.alasan || "-")}</td>
+          <td><span class="pill pill-${esc(r.status)}">${statusLabel(r.status)}</span></td>
+          <td>${r.token ? `<code>${esc(r.token)}</code> <button class="btn-outline" onclick="copyCode('${esc(r.token)}')">Salin</button>` : "-"}</td>
+          <td style="white-space:nowrap">
+            <button class="btn-ok" onclick="decide('${esc(r.id)}','approved')">Setujui</button>
+            <button class="btn-bad" onclick="decide('${esc(r.id)}','rejected')">Tidak Setuju</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function decide(id, decision) {
+      const label = decision === "approved" ? "MENYETUJUI" : "TIDAK MENYETUJUI";
+      if (!confirm(`Yakin ${label} pendaftar ${id}?`)) return;
+      const out = await apiPost({ action: "reviewPengurus", id, decision });
+      if (!out.ok) return alert(out.error || "Gagal memproses.");
+      if (decision === "approved" && out.token) {
+        alert(`Disetujui! Kode akses pengurus: ${out.token}`);
+      } else {
+        alert("Status pendaftar diperbarui menjadi Tidak Disetujui.");
+      }
+      await loadRegistrations();
+    }
+
+    function copyCode(code) {
+      navigator.clipboard?.writeText(code);
+      alert("Kode disalin: " + code);
+    }
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+        .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+    }
+
+    (function init() {
+      if (cfg.gasUrl) gasUrlInput.value = cfg.gasUrl;
+      if (cfg.email) emailInput.value = cfg.email;
+      if (cfg.token && cfg.gasUrl) {
+        creatorEmailBadge.textContent = cfg.email || "pengurusartima@gmail.com";
+        loginView.classList.add("hidden");
+        dashView.classList.remove("hidden");
+        loadRegistrations();
+      }
+    })();
+  </script>
 </body>
 </html>
