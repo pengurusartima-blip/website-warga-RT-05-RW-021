@@ -3,26 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal & Dashboard Warga</title>
+  <title>Portal & Dashboard Warga RT 05 RW 021</title>
   <style>
     :root { --bg:#f1f5f9; --card:#fff; --ink:#0f172a; --muted:#64748b; --pri:#0f766e; --danger:#b91c1c; --warn:#b45309; --line:#e2e8f0; }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--ink); }
     .layout { display: flex; min-height: 100vh; }
-    aside { width: 250px; background: #0f172a; color: #fff; padding: 20px 14px; display: flex; flex-direction: column; gap: 6px; }
-    aside h2 { font-size: 16px; margin: 0 0 4px; }
-    aside .badge { display: inline-block; font-size: 11px; background: var(--pri); padding: 2px 8px; border-radius: 999px; margin-bottom: 12px; }
-    aside button, aside a.nav-link { text-align: left; background: transparent; color: #cbd5e1; border: none; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; text-decoration: none; font-size: 14px; }
-    aside button.active, aside button:hover, aside a.nav-link:hover { background: rgba(255,255,255,.12); color: #fff; }
+    aside { width: 255px; background: #0f172a; color: #fff; padding: 20px 14px; display: flex; flex-direction: column; gap: 6px; }
+    .brand { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+    .brand img { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; background: #fff; }
+    aside h2 { font-size: 15px; margin: 0; }
+    aside .badge { display: inline-block; font-size: 11px; background: var(--pri); padding: 2px 8px; border-radius: 999px; margin-top: 4px; }
+    aside button { text-align: left; background: transparent; color: #cbd5e1; border: none; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; }
+    aside button.active, aside button:hover { background: rgba(255,255,255,.12); color: #fff; }
     .main-wrap { flex: 1; display: flex; flex-direction: column; }
-    header { background: #fff; border-bottom: 1px solid var(--line); padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+    header { background: #fff; border-bottom: 1px solid var(--line); padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
     main { padding: 20px; max-width: 1180px; width: 100%; margin: 0 auto; }
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
     .kpi .num { font-size: 24px; font-weight: 700; color: var(--pri); }
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
-    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 10px; }
     input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; }
     textarea { min-height: 85px; }
     button.btn { background: var(--pri); color: #fff; border: none; padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
@@ -46,9 +48,12 @@
 <body>
 <div class="layout">
   <aside>
-    <div>
-      <h2>Portal Warga</h2>
-      <span class="badge" id="roleBadge">WARGA</span>
+    <div class="brand">
+      <img id="siteLogo" src="" alt="Logo" class="hidden" />
+      <div>
+        <h2>Portal Warga</h2>
+        <span class="badge" id="roleBadge">WARGA</span>
+      </div>
     </div>
     <button class="staff-only hidden" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard Pengurus</button>
     <button class="active" data-tab="posts" onclick="switchTab('posts')">Kegiatan & Info</button>
@@ -57,14 +62,14 @@
     <button data-tab="agenda" onclick="switchTab('agenda')">Agenda Warga</button>
     <button data-tab="pengurus" onclick="switchTab('pengurus')">Struktur Pengurus</button>
     <button class="creator-only hidden" data-tab="approval" onclick="switchTab('approval')">Persetujuan Pengurus</button>
-    <a class="nav-link creator-only hidden" href="./creator.html">Buka Dashboard Creator</a>
     <button data-tab="daftar" onclick="switchTab('daftar')">Daftar Pengurus</button>
   </aside>
 
   <div class="main-wrap">
     <header>
       <div id="authBox" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <input id="tokenInput" type="password" placeholder="Kode Creator / Pengurus" style="width:220px" />
+        <input id="loginEmail" type="email" placeholder="Email Creator (opsional)" style="width:185px" />
+        <input id="loginPass" type="password" placeholder="Password / Kode Pengurus" style="width:185px" />
         <button class="btn" onclick="login()">Masuk</button>
       </div>
       <div id="userBox" class="hidden" style="display:flex;gap:10px;align-items:center">
@@ -88,7 +93,7 @@
         </div>
         <div class="card">
           <h3>Dashboard Pengurus</h3>
-          <p class="muted">Kelola kegiatan & informasi, jadwal ronda, jadwal sampah, serta agenda warga. Persetujuan pengurus dan perubahan struktur pengurus hanya tersedia untuk Creator.</p>
+          <p class="muted">Kelola kegiatan & informasi, jadwal ronda, jadwal sampah, serta agenda warga. Persetujuan pengurus dan perubahan struktur pengurus khusus Creator.</p>
         </div>
       </section>
 
@@ -217,9 +222,9 @@
 
   function openConfig() {
     if (!["pengurus", "creator"].includes(state.user?.role)) return;
-    const g = prompt("URL Web App Google Apps Script:", cfg.gasUrl);
+    const g = prompt("URL Web App GAS:", cfg.gasUrl);
     if (g !== null) cfg.gasUrl = g.trim();
-    const r = prompt("URL Endpoint Cloudflare R2 Presigned Upload (opsional):", cfg.r2Endpoint);
+    const r = prompt("URL Endpoint Cloudflare R2 (opsional):", cfg.r2Endpoint);
     if (r !== null) cfg.r2Endpoint = r.trim();
     localStorage.setItem("cfg_gas_url", cfg.gasUrl);
     localStorage.setItem("cfg_r2_url", cfg.r2Endpoint);
@@ -248,12 +253,18 @@
   }
 
   async function login() {
-    const inputVal = document.getElementById("tokenInput").value.trim();
-    if (!inputVal) return alert("Masukkan kode akses terlebih dahulu.");
-    cfg.token = inputVal;
+    const email = loginEmail.value.trim();
+    const pass = loginPass.value.trim();
+    if (!pass) return alert("Masukkan password Creator atau kode akses pengurus.");
+    const res = await fetch(cfg.gasUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(email ? { action: "login", email, password: pass } : { action: "login", token: pass })
+    });
+    const out = await res.json();
+    if (!out.ok) return alert(out.error);
+    cfg.token = out.token || pass;
     localStorage.setItem("cfg_token", cfg.token);
-    const out = await apiPost({ action: "login" });
-    if (!out.ok) { logout(); return alert(out.error); }
     state.user = out.user;
     applyRoleUI();
     await loadData();
@@ -264,8 +275,8 @@
     cfg.token = "";
     localStorage.removeItem("cfg_token");
     state.user = null;
-    const currentTab = document.querySelector("aside button.active")?.dataset.tab || "posts";
-    if (currentTab === "dashboard" || currentTab === "approval") switchTab("posts");
+    const cur = document.querySelector("aside button.active")?.dataset.tab || "posts";
+    if (cur === "dashboard" || cur === "approval") switchTab("posts");
     applyRoleUI();
     loadData();
   }
@@ -274,10 +285,10 @@
     const role = state.user?.role || "warga";
     const isStaff = role === "pengurus" || role === "creator";
     const isCreator = role === "creator";
-    document.getElementById("roleBadge").textContent = role.toUpperCase();
-    document.getElementById("authBox").classList.toggle("hidden", !!state.user);
-    document.getElementById("userBox").classList.toggle("hidden", !state.user);
-    document.getElementById("userName").textContent = state.user ? `${state.user.name} (${role})` : "";
+    roleBadge.textContent = role.toUpperCase();
+    authBox.classList.toggle("hidden", !!state.user);
+    userBox.classList.toggle("hidden", !state.user);
+    userName.textContent = state.user ? `${state.user.name} (${role})` : "";
     document.querySelectorAll(".staff-only").forEach(el => el.classList.toggle("hidden", !isStaff));
     document.querySelectorAll(".creator-only").forEach(el => el.classList.toggle("hidden", !isCreator));
   }
@@ -293,26 +304,22 @@
 
   async function loadData() {
     if (!cfg.gasUrl || cfg.gasUrl.includes("GANTI_DENGAN_URL")) return;
-    const url = `${cfg.gasUrl}${cfg.gasUrl.includes("?") ? "&" : "?"}token=${encodeURIComponent(cfg.token)}`;
-    const res = await fetch(url);
+    const sep = cfg.gasUrl.includes("?") ? "&" : "?";
+    const res = await fetch(`${cfg.gasUrl}${sep}token=${encodeURIComponent(cfg.token)}`);
     const out = await res.json();
     if (!out.ok) return alert(out.error);
+    if (out.siteLogoUrl) { siteLogo.src = out.siteLogoUrl; siteLogo.classList.remove("hidden"); }
     state.user = out.user || null;
     state.data = out;
     applyRoleUI();
     renderAll();
   }
 
-  function copyCode(code) {
-    if (!code) return;
-    navigator.clipboard?.writeText(code);
-    alert("Kode disalin: " + code);
-  }
+  function copyCode(code) { navigator.clipboard?.writeText(code); alert("Kode disalin: " + code); }
 
   function renderAll() {
     const d = state.data, dash = d.dashboard || {}, role = state.user?.role || "warga";
     const isStaff = role === "pengurus" || role === "creator", isCreator = role === "creator";
-
     if (isStaff) {
       kpiPosts.textContent = dash.total_posts ?? (d.posts || []).length;
       kpiRonda.textContent = dash.total_ronda ?? (d.ronda || []).length;
@@ -320,70 +327,19 @@
       kpiAgenda.textContent = dash.total_agenda ?? (d.agenda || []).length;
       if (isCreator) kpiPending.textContent = dash.total_pending ?? (d.registrations || []).filter(r => r.status === "pending").length;
     }
-
-    postsList.innerHTML = (d.posts || []).map(p => `
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;gap:8px">
-          <div><span class="muted">[${(p.tipe||"").toUpperCase()}] ${p.waktu_kegiatan||""}</span><h3 style="margin:4px 0">${p.judul||""}</h3></div>
-          ${isStaff ? `<button class="btn btn-danger" onclick="del('deletePost','${p.id}')">Hapus</button>` : ""}
-        </div>
-        <p>${p.deskripsi||""}</p>
-        <div class="gallery">${(p.photos||[]).map(ph => `<img src="${ph.foto_url}" alt="foto"/>`).join("")}</div>
-      </div>`).join("");
-
-    rondaBody.innerHTML = (d.ronda || []).map(r => `
-      <tr><td>${r.tanggal||""}</td><td>${r.shift_waktu||""}</td><td>${r.pos_lokasi||""}</td><td>${r.petugas||""}</td><td>${r.catatan||""}</td>
-      ${isStaff ? `<td><button class="btn btn-outline" onclick='editRonda(${JSON.stringify(r)})'>Edit</button> <button class="btn btn-danger" onclick="del('deleteRonda','${r.id}')">Hapus</button></td>` : ""}</tr>`).join("");
-
-    sampahBody.innerHTML = (d.sampah || []).map(s => `
-      <tr><td>${s.hari_atau_tanggal||""}</td><td>${s.waktu_angkut||""}</td><td>${s.zona||""}</td><td>${s.jenis_sampah||""}</td><td>${s.petugas||""}</td>
-      ${isStaff ? `<td><button class="btn btn-outline" onclick='editSampah(${JSON.stringify(s)})'>Edit</button> <button class="btn btn-danger" onclick="del('deleteSampah','${s.id}')">Hapus</button></td>` : ""}</tr>`).join("");
-
-    agendaBody.innerHTML = (d.agenda || []).map(a => `
-      <tr><td><strong>${a.judul_agenda||""}</strong><div class="muted">${a.deskripsi||""}</div></td><td>${a.tanggal_mulai||""}</td><td>${a.lokasi||""}</td><td>${a.status||""}</td>
-      ${isStaff ? `<td><button class="btn btn-outline" onclick='editAgenda(${JSON.stringify(a)})'>Edit</button> <button class="btn btn-danger" onclick="del('deleteAgenda','${a.id}')">Hapus</button></td>` : ""}</tr>`).join("");
-
-    pengurusList.innerHTML = (d.pengurus || []).map(p => `
-      <div class="card" style="text-align:center">
-        <img class="avatar" src="${p.foto_url || "https://via.placeholder.com/84"}" alt="${p.nama}" />
-        <h4 style="margin:8px 0 2px">${p.nama||""}</h4><div class="muted">${p.jabatan||""}</div>
-        ${isCreator ? `<div style="margin-top:10px"><button class="btn btn-outline" onclick='editPengurus(${JSON.stringify(p)})'>Edit</button> <button class="btn btn-danger" onclick="del('deletePengurus','${p.id}')">Hapus</button></div>` : ""}
-      </div>`).join("");
-
+    postsList.innerHTML = (d.posts || []).map(p => `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><div><span class="muted">[${(p.tipe||"").toUpperCase()}] ${p.waktu_kegiatan||""}</span><h3 style="margin:4px 0">${p.judul||""}</h3></div>${isStaff ? `<button class="btn btn-danger" onclick="del('deletePost','${p.id}')">Hapus</button>` : ""}</div><p>${p.deskripsi||""}</p><div class="gallery">${(p.photos||[]).map(ph => `<img src="${ph.foto_url}" alt="foto"/>`).join("")}</div></div>`).join("") || `<div class="card muted">Belum ada kegiatan atau informasi.</div>`;
+    rondaBody.innerHTML = (d.ronda || []).map(r => `<tr><td>${r.tanggal||""}</td><td>${r.shift_waktu||""}</td><td>${r.pos_lokasi||""}</td><td>${r.petugas||""}</td><td>${r.catatan||""}</td>${isStaff ? `<td><button class="btn btn-outline" onclick='editRonda(${JSON.stringify(r)})'>Edit</button> <button class="btn btn-danger" onclick="del('deleteRonda','${r.id}')">Hapus</button></td>` : ""}</tr>`).join("") || `<tr><td colspan="6" class="muted">Belum ada jadwal ronda.</td></tr>`;
+    sampahBody.innerHTML = (d.sampah || []).map(s => `<tr><td>${s.hari_atau_tanggal||""}</td><td>${s.waktu_angkut||""}</td><td>${s.zona||""}</td><td>${s.jenis_sampah||""}</td><td>${s.petugas||""}</td>${isStaff ? `<td><button class="btn btn-outline" onclick='editSampah(${JSON.stringify(s)})'>Edit</button> <button class="btn btn-danger" onclick="del('deleteSampah','${s.id}')">Hapus</button></td>` : ""}</tr>`).join("") || `<tr><td colspan="6" class="muted">Belum ada jadwal sampah.</td></tr>`;
+    agendaBody.innerHTML = (d.agenda || []).map(a => `<tr><td><strong>${a.judul_agenda||""}</strong><div class="muted">${a.deskripsi||""}</div></td><td>${a.tanggal_mulai||""}</td><td>${a.lokasi||""}</td><td>${a.status||""}</td>${isStaff ? `<td><button class="btn btn-outline" onclick='editAgenda(${JSON.stringify(a)})'>Edit</button> <button class="btn btn-danger" onclick="del('deleteAgenda','${a.id}')">Hapus</button></td>` : ""}</tr>`).join("") || `<tr><td colspan="5" class="muted">Belum ada agenda warga.</td></tr>`;
+    pengurusList.innerHTML = (d.pengurus || []).map(p => `<div class="card" style="text-align:center"><img class="avatar" src="${p.foto_url || state.data.siteLogoUrl || ""}" alt="${p.nama}" /><h4 style="margin:8px 0 2px">${p.nama||""}</h4><div class="muted">${p.jabatan||""}</div>${isCreator ? `<div style="margin-top:10px"><button class="btn btn-outline" onclick='editPengurus(${JSON.stringify(p)})'>Edit</button> <button class="btn btn-danger" onclick="del('deletePengurus','${p.id}')">Hapus</button></div>` : ""}</div>`).join("") || `<div class="card muted">Belum ada struktur pengurus.</div>`;
     if (isCreator) {
-      approvalBody.innerHTML = (d.registrations || []).map(u => `
-        <tr>
-          <td>${u.nama||""}</td><td>${u.no_hp||""}</td><td>${u.jabatan_diajukan||""}</td><td>${u.alasan||""}</td>
-          <td><span class="pill pill-${u.status}">${u.status}</span></td>
-          <td>${u.token ? `<code>${u.token}</code> <button class="btn btn-outline" onclick="copyCode('${u.token}')">Salin</button>` : "-"}</td>
-          <td>
-            <button class="btn" onclick="reviewPengurus('${u.id}','approved')">Setujui</button>
-            <button class="btn btn-warn" onclick="reviewPengurus('${u.id}','rejected')">Tolak</button>
-          </td>
-        </tr>`).join("");
+      approvalBody.innerHTML = (d.registrations || []).map(u => `<tr><td>${u.nama||""}</td><td>${u.no_hp||""}</td><td>${u.jabatan_diajukan||""}</td><td>${u.alasan||""}</td><td><span class="pill pill-${u.status}">${u.status}</span></td><td>${u.token ? `<code>${u.token}</code> <button class="btn btn-outline" onclick="copyCode('${u.token}')">Salin</button>` : "-"}</td><td><button class="btn" onclick="reviewPengurus('${u.id}','approved')">Setujui</button> <button class="btn btn-warn" onclick="reviewPengurus('${u.id}','rejected')">Tolak</button></td></tr>`).join("") || `<tr><td colspan="7" class="muted">Belum ada pendaftar pengurus.</td></tr>`;
     }
   }
 
-  async function registerPengurus() {
-    const out = await apiPost({ action: "registerPengurus", data: { nama: regNama.value, no_hp: regHp.value, jabatan_diajukan: regJabatan.value, alasan: regAlasan.value } });
-    alert(out.message || out.error);
-    if (out.ok) { regNama.value = regHp.value = regJabatan.value = regAlasan.value = ""; }
-  }
-  async function reviewPengurus(id, decision) {
-    const out = await apiPost({ action: "reviewPengurus", id, decision });
-    if (!out.ok) return alert(out.error);
-    if (out.token) alert(`Disetujui! Kode akses pengurus: ${out.token}`);
-    await loadData();
-  }
-  async function createPost() {
-    const files = Array.from(postFiles.files || []);
-    const photos = postUrls.value.split(",").map(s => s.trim()).filter(Boolean).map((foto_url, urutan) => ({ foto_url, storage_key: "", urutan }));
-    for (const f of files) { const up = await uploadToR2(f, "posts"); if (up) photos.push(up); }
-    const out = await apiPost({ action: "createPost", data: { tipe: postTipe.value, judul: postJudul.value, waktu_kegiatan: postWaktu.value, deskripsi: postDeskripsi.value, photos } });
-    if (!out.ok) return alert(out.error);
-    postJudul.value = postDeskripsi.value = postUrls.value = ""; postFiles.value = "";
-    await loadData();
-  }
+  async function registerPengurus() { const out = await apiPost({ action: "registerPengurus", data: { nama: regNama.value, no_hp: regHp.value, jabatan_diajukan: regJabatan.value, alasan: regAlasan.value } }); alert(out.message || out.error); if (out.ok) regNama.value = regHp.value = regJabatan.value = regAlasan.value = ""; }
+  async function reviewPengurus(id, decision) { const out = await apiPost({ action: "reviewPengurus", id, decision }); if (!out.ok) return alert(out.error); if (out.token) alert(`Disetujui! Kode akses pengurus: ${out.token}`); await loadData(); }
+  async function createPost() { const files = Array.from(postFiles.files || []); const photos = postUrls.value.split(",").map(s => s.trim()).filter(Boolean).map((foto_url, urutan) => ({ foto_url, storage_key: "", urutan })); for (const f of files) { const up = await uploadToR2(f, "posts"); if (up) photos.push(up); } const out = await apiPost({ action: "createPost", data: { tipe: postTipe.value, judul: postJudul.value, waktu_kegiatan: postWaktu.value, deskripsi: postDeskripsi.value, photos } }); if (!out.ok) return alert(out.error); postJudul.value = postDeskripsi.value = postUrls.value = ""; postFiles.value = ""; await loadData(); }
   async function saveRonda() { const out = await apiPost({ action: "saveRonda", data: { id: rondaId.value, tanggal: rondaTanggal.value, shift_waktu: rondaShift.value, pos_lokasi: rondaPos.value, petugas: rondaPetugas.value, catatan: rondaCatatan.value } }); if (!out.ok) return alert(out.error); resetRonda(); await loadData(); }
   function editRonda(r) { rondaId.value=r.id; rondaTanggal.value=r.tanggal; rondaShift.value=r.shift_waktu; rondaPos.value=r.pos_lokasi; rondaPetugas.value=r.petugas; rondaCatatan.value=r.catatan; }
   function resetRonda() { rondaId.value=rondaTanggal.value=rondaShift.value=rondaPos.value=rondaPetugas.value=rondaCatatan.value=""; }
@@ -393,13 +349,7 @@
   async function saveAgenda() { const out = await apiPost({ action: "saveAgenda", data: { id: agendaId.value, judul_agenda: agendaJudul.value, tanggal_mulai: agendaMulai.value, tanggal_selesai: agendaSelesai.value, lokasi: agendaLokasi.value, deskripsi: agendaDeskripsi.value, status: agendaStatus.value } }); if (!out.ok) return alert(out.error); resetAgenda(); await loadData(); }
   function editAgenda(a) { agendaId.value=a.id; agendaJudul.value=a.judul_agenda; agendaMulai.value=a.tanggal_mulai; agendaSelesai.value=a.tanggal_selesai; agendaLokasi.value=a.lokasi; agendaDeskripsi.value=a.deskripsi; agendaStatus.value=a.status; }
   function resetAgenda() { agendaId.value=agendaJudul.value=agendaMulai.value=agendaSelesai.value=agendaLokasi.value=agendaDeskripsi.value=""; }
-  async function savePengurus() {
-    let foto_url = pengurusFotoLama.value, storage_key = "";
-    const file = pengurusFotoFile.files[0];
-    if (file) { const up = await uploadToR2(file, "pengurus"); if (up) { foto_url = up.foto_url; storage_key = up.storage_key; } }
-    const out = await apiPost({ action: "savePengurus", data: { id: pengurusId.value, foto_url, storage_key, nama: pengurusNama.value, jabatan: pengurusJabatan.value, urutan_tampil: pengurusUrutan.value } });
-    if (!out.ok) return alert(out.error); resetPengurus(); await loadData();
-  }
+  async function savePengurus() { let foto_url = pengurusFotoLama.value, storage_key = ""; const file = pengurusFotoFile.files[0]; if (file) { const up = await uploadToR2(file, "pengurus"); if (up) { foto_url = up.foto_url; storage_key = up.storage_key; } } const out = await apiPost({ action: "savePengurus", data: { id: pengurusId.value, foto_url, storage_key, nama: pengurusNama.value, jabatan: pengurusJabatan.value, urutan_tampil: pengurusUrutan.value } }); if (!out.ok) return alert(out.error); resetPengurus(); await loadData(); }
   function editPengurus(p) { pengurusId.value=p.id; pengurusFotoLama.value=p.foto_url; pengurusNama.value=p.nama; pengurusJabatan.value=p.jabatan; pengurusUrutan.value=p.urutan_tampil; }
   function resetPengurus() { pengurusId.value=pengurusFotoLama.value=pengurusNama.value=pengurusJabatan.value=pengurusFotoFile.value=""; pengurusUrutan.value=1; }
   async function del(action, id) { if (!confirm("Yakin hapus data ini?")) return; const out = await apiPost({ action, id }); if (!out.ok) return alert(out.error); await loadData(); }
