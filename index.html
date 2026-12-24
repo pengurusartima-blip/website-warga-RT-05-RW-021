@@ -3,727 +3,449 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Website Resmi RT 005 / RW 021 - Bakti Jaya, Sukmajaya, Kota Depok</title>
+  <title>Portal Warga & Pengurus</title>
   <style>
-    :root {
-      --navy: #0f294a;
-      --navy-2: #1b3f6e;
-      --bg: #f4f7fb;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #cbd5e1;
-      --accent: #2563eb;
-      --ok: #15803d;
-      --err: #b91c1c;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--navy);
-      color: #fff;
-      padding: 12px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    #siteLogo {
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      object-fit: contain;
-      background: #fff;
-      padding: 2px;
-      flex-shrink: 0;
-    }
-    .brand-title { font-weight: 700; font-size: 15px; letter-spacing: .3px; }
-    .brand-sub { font-size: 11px; opacity: .85; }
-    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    nav a, nav button {
-      color: #fff;
-      background: transparent;
-      border: 1px solid rgba(255,255,255,.25);
-      border-radius: 6px;
-      padding: 6px 10px;
-      font-size: 13px;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    nav button.primary { background: var(--accent); border-color: var(--accent); font-weight: 600; }
-    .container { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; }
-    .hero {
-      background: linear-gradient(135deg, var(--navy), var(--navy-2));
-      color: #fff;
-      border-radius: 14px;
-      padding: 32px 24px;
-      margin-bottom: 24px;
-    }
-    .badge {
-      display: inline-block;
-      background: rgba(255,255,255,.16);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      margin-bottom: 10px;
-    }
-    .hero h1 { margin: 0 0 10px; font-size: clamp(24px, 4vw, 38px); line-height: 1.15; }
-    .hero p { margin: 0 0 18px; max-width: 680px; opacity: .92; }
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
-    .btn {
-      display: inline-block;
-      padding: 9px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      font-size: 14px;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .btn-danger { background: var(--err); color: #fff; border-color: var(--err); }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 24px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-    .stat-num { font-size: 28px; font-weight: 800; color: var(--navy); margin-top: 4px; }
-    h2 { margin: 28px 0 12px; font-size: 20px; color: var(--navy); }
-    h3 { margin: 0 0 10px; font-size: 16px; color: var(--navy); }
-    .muted { color: var(--muted); font-size: 14px; }
-    .item { border-top: 1px solid #e2e8f0; padding: 10px 0; }
-    .item:first-child { border-top: 0; padding-top: 0; }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, .6);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #fff;
-      border-radius: 12px;
-      width: 100%;
-      max-width: 440px;
-      padding: 20px;
-      border: 1px solid var(--border);
-      max-height: 92vh;
-      overflow-y: auto;
-    }
-    label { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; }
-    input, select {
-      width: 100%;
-      padding: 8px 10px;
-      margin-top: 4px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 14px;
-      background: #fff;
-    }
-    .msg-ok { color: var(--ok); font-size: 13px; margin-top: 8px; }
-    .msg-err { color: var(--err); font-size: 13px; margin-top: 8px; }
-    #dashboardSection, #creatorLogoPanel { display: none; }
-    .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-    .action-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+    :root { --bg:#f4f6f9; --card:#fff; --ink:#1f2937; --muted:#6b7280; --pri:#0f766e; --danger:#b91c1c; --line:#e5e7eb; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--ink); }
+    header { background: var(--pri); color: #fff; padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 20px; background: #fff; border-bottom: 1px solid var(--line); }
+    nav button { border: 1px solid var(--line); background: #fff; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    nav button.active { background: var(--pri); color: #fff; border-color: var(--pri); }
+    main { max-width: 1100px; margin: 20px auto; padding: 0 16px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 10px; }
+    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; }
+    textarea { min-height: 90px; }
+    button.btn { background: var(--pri); color: #fff; border: none; padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    button.btn-danger { background: var(--danger); }
+    button.btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border-bottom: 1px solid var(--line); padding: 10px; text-align: left; vertical-align: top; }
+    .gallery { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .gallery img { width: 110px; height: 80px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+    .avatar { width: 84px; height: 84px; object-fit: cover; border-radius: 50%; border: 2px solid var(--pri); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .hidden { display: none; }
+    .auth-box { display: flex; gap: 8px; align-items: center; }
+    .auth-box input { width: 180px; background: #fff; color: var(--ink); }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">
-      <img
-        id="siteLogo"
-        alt="Logo Pengurus RT 005 / RW 021"
-        onerror="this.style.display='none';"
-      />
-      <div>
-        <div class="brand-title">PENGURUS RT 005 / RW 021</div>
-        <div class="brand-sub">BAKTI JAYA · SUKMAJAYA · KOTA DEPOK</div>
-      </div>
+    <div>
+      <h2 style="margin:0">Portal Kegiatan & Informasi Warga</h2>
+      <small id="roleInfo">Mode: Warga (Baca saja)</small>
     </div>
-    <nav>
-      <a href="#agendaSection">Agenda</a>
-      <a href="#activitiesSection">Kegiatan</a>
-      <a href="#patrolSection">Jadwal Ronda</a>
-      <a href="#garbageSection">Jadwal Sampah</a>
-      <a href="#officersSection">Pengurus</a>
-      <button type="button" id="openRegisterBtn">Daftar Pengurus</button>
-      <button type="button" class="primary" id="openLoginBtn">Login Pengurus</button>
-      <button type="button" id="logoutBtn" style="display:none;">Keluar</button>
-    </nav>
+    <div class="auth-box" id="loginBox">
+      <input id="tokenInput" type="password" placeholder="Kode Creator / Pengurus" />
+      <button class="btn btn-outline" onclick="login()">Masuk</button>
+    </div>
+    <div class="auth-box hidden" id="logoutBox">
+      <span id="userLabel"></span>
+      <button class="btn btn-outline" onclick="logout()">Keluar</button>
+    </div>
   </header>
 
-  <main class="container">
-    <section class="hero">
-      <div class="badge">WEBSITE RESMI LINGKUNGAN RT 005 / RW 021</div>
-      <h1>Rukun Warga, Lingkungan Nyaman, Informasi Terbuka.</h1>
-      <p>Selamat datang di pusat informasi warga. Temukan agenda, pengumuman, kegiatan sosial, dan jadwal pelayanan lingkungan dalam satu tempat.</p>
-      <div class="actions">
-        <a class="btn btn-primary" href="#agendaSection">Lihat Agenda</a>
-        <a class="btn" href="#officersSection">Struktur Pengurus</a>
+  <nav>
+    <button class="active" data-tab="posts" onclick="switchTab('posts')">Kegiatan & Info</button>
+    <button data-tab="ronda" onclick="switchTab('ronda')">Jadwal Ronda</button>
+    <button data-tab="sampah" onclick="switchTab('sampah')">Jadwal Sampah</button>
+    <button data-tab="agenda" onclick="switchTab('agenda')">Agenda Warga</button>
+    <button data-tab="pengurus" onclick="switchTab('pengurus')">Struktur Pengurus</button>
+  </nav>
+
+  <main>
+    <!-- 1. KEGIATAN & INFORMASI -->
+    <section id="tab-posts">
+      <div class="card staff-only hidden">
+        <h3>Tambah Kegiatan / Informasi</h3>
+        <div class="row">
+          <select id="postTipe">
+            <option value="kegiatan">Kegiatan</option>
+            <option value="informasi">Informasi</option>
+            <option value="berita">Berita</option>
+          </select>
+          <input id="postJudul" placeholder="Judul kegiatan / informasi" />
+          <input id="postWaktu" type="datetime-local" />
+        </div>
+        <textarea id="postDeskripsi" placeholder="Deskripsi kegiatan / isi berita..."></textarea>
+        <div class="row" style="margin-top:10px">
+          <input id="postFiles" type="file" accept="image/*" multiple />
+          <input id="postUrls" placeholder="Atau URL foto (pisahkan koma, opsional)" />
+        </div>
+        <button class="btn" onclick="createPost()">Publikasikan</button>
       </div>
+      <div id="postsList"></div>
     </section>
 
-    <section class="grid-3">
+    <!-- 2. JADWAL RONDA -->
+    <section id="tab-ronda" class="hidden">
+      <div class="card staff-only hidden">
+        <h3>Form Jadwal Ronda</h3>
+        <input type="hidden" id="rondaId" />
+        <div class="row">
+          <input id="rondaTanggal" type="date" />
+          <input id="rondaShift" placeholder="Shift (mis. 22.00 - 04.00)" />
+          <input id="rondaPos" placeholder="Pos / Blok" />
+          <input id="rondaPetugas" placeholder="Nama petugas ronda" />
+        </div>
+        <input id="rondaCatatan" placeholder="Catatan" style="margin-bottom:10px" />
+        <button class="btn" onclick="saveRonda()">Simpan Ronda</button>
+        <button class="btn btn-outline" onclick="resetRonda()">Reset</button>
+      </div>
       <div class="card">
-        <div class="muted">AGENDA MENDATANG</div>
-        <div class="stat-num" id="statAgenda">0</div>
-        <div class="muted">Agenda terpublikasi</div>
+        <table>
+          <thead><tr><th>Tanggal</th><th>Shift</th><th>Pos</th><th>Petugas</th><th>Catatan</th><th class="staff-only hidden">Aksi</th></tr></thead>
+          <tbody id="rondaBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. JADWAL SAMPAH -->
+    <section id="tab-sampah" class="hidden">
+      <div class="card staff-only hidden">
+        <h3>Form Jadwal Sampah</h3>
+        <input type="hidden" id="sampahId" />
+        <div class="row">
+          <input id="sampahHari" placeholder="Hari / Tanggal (mis. Senin, Kamis)" />
+          <input id="sampahWaktu" placeholder="Jam angkut (mis. 06.30)" />
+          <input id="sampahZona" placeholder="Zona / RT-RW" />
+          <input id="sampahJenis" placeholder="Jenis sampah" />
+          <input id="sampahPetugas" placeholder="Petugas / Armada" />
+        </div>
+        <button class="btn" onclick="saveSampah()">Simpan Jadwal Sampah</button>
+        <button class="btn btn-outline" onclick="resetSampah()">Reset</button>
       </div>
       <div class="card">
-        <div class="muted">KEGIATAN</div>
-        <div class="stat-num" id="statActivities">0</div>
-        <div class="muted">Informasi kegiatan</div>
+        <table>
+          <thead><tr><th>Hari/Tanggal</th><th>Waktu</th><th>Zona</th><th>Jenis</th><th>Petugas</th><th class="staff-only hidden">Aksi</th></tr></thead>
+          <tbody id="sampahBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. AGENDA WARGA -->
+    <section id="tab-agenda" class="hidden">
+      <div class="card staff-only hidden">
+        <h3>Form Agenda Warga</h3>
+        <input type="hidden" id="agendaId" />
+        <div class="row">
+          <input id="agendaJudul" placeholder="Judul agenda" />
+          <input id="agendaMulai" type="datetime-local" />
+          <input id="agendaSelesai" type="datetime-local" />
+          <input id="agendaLokasi" placeholder="Lokasi" />
+        </div>
+        <textarea id="agendaDeskripsi" placeholder="Deskripsi agenda"></textarea>
+        <div class="row" style="margin-top:10px">
+          <select id="agendaStatus">
+            <option value="publish">Publish</option>
+            <option value="draft">Draft</option>
+            <option value="selesai">Selesai</option>
+            <option value="batal">Batal</option>
+          </select>
+        </div>
+        <button class="btn" onclick="saveAgenda()">Simpan Agenda</button>
+        <button class="btn btn-outline" onclick="resetAgenda()">Reset</button>
       </div>
       <div class="card">
-        <div class="muted">PENGUNJUNG WEBSITE</div>
-        <div class="stat-num" id="statVisits">0</div>
-        <div class="muted">Total kunjungan tercatat</div>
+        <table>
+          <thead><tr><th>Agenda</th><th>Waktu</th><th>Lokasi</th><th>Status</th><th class="staff-only hidden">Aksi</th></tr></thead>
+          <tbody id="agendaBody"></tbody>
+        </table>
       </div>
     </section>
 
-    <section id="dashboardSection" class="card">
-      <div class="row-between">
-        <div>
-          <h2 style="margin:0;">Dashboard Pengurus</h2>
-          <div class="muted" id="sessionInfo"></div>
+    <!-- 5. STRUKTUR PENGURUS (HANYA CREATOR) -->
+    <section id="tab-pengurus" class="hidden">
+      <div class="card creator-only hidden">
+        <h3>Kelola Struktur Pengurus (Khusus Creator)</h3>
+        <input type="hidden" id="pengurusId" />
+        <input type="hidden" id="pengurusFotoLama" />
+        <div class="row">
+          <input id="pengurusNama" placeholder="Nama lengkap" />
+          <input id="pengurusJabatan" placeholder="Jabatan (Ketua, Sekretaris, dll.)" />
+          <input id="pengurusUrutan" type="number" value="1" placeholder="Urutan" />
+          <input id="pengurusFotoFile" type="file" accept="image/*" />
         </div>
-        <button type="button" class="btn" id="refreshAdminBtn">Muat Ulang Data</button>
+        <button class="btn" onclick="savePengurus()">Simpan Pengurus</button>
+        <button class="btn btn-outline" onclick="resetPengurus()">Reset</button>
       </div>
-
-      <div id="creatorLogoPanel" class="card" style="margin-top:14px;background:#f8fafc;">
-        <h3>Ganti Logo Website (Khusus Admin Pembuat)</h3>
-        <p class="muted" style="margin:0 0 8px;">Upload foto logo (JPG, PNG, atau WEBP, maks. 3 MB). Tidak perlu upload ulang ke GitHub.</p>
-        <div class="row-between" style="justify-content:flex-start;">
-          <input type="file" id="logoFileInput" accept="image/jpeg,image/png,image/webp" style="max-width:340px;" />
-          <button type="button" class="btn btn-primary" id="uploadLogoBtn">Upload &amp; Ganti Logo</button>
-        </div>
-        <div id="logoUploadStatus" class="muted" style="margin-top:8px;"></div>
-      </div>
-
-      <div class="grid-2" style="margin-top:14px;">
-        <div class="card" style="margin:0;">
-          <h3>Saldo Kas Lingkungan</h3>
-          <div id="balancesBox" class="muted">Memuat saldo...</div>
-        </div>
-        <div class="card" style="margin:0;">
-          <h3>Pendaftar Menunggu Persetujuan (Creator / Sekretaris)</h3>
-          <div id="pendingBox" class="muted">Hanya tampil untuk creator atau sekretaris.</div>
-        </div>
-      </div>
-    </section>
-
-    <section id="agendaSection" class="card">
-      <h2>Agenda Warga</h2>
-      <div id="agendaList" class="muted">Memuat agenda...</div>
-    </section>
-
-    <section id="activitiesSection" class="card">
-      <h2>Kegiatan &amp; Informasi</h2>
-      <div id="activitiesList" class="muted">Memuat kegiatan...</div>
-    </section>
-
-    <div class="grid-2">
-      <section id="patrolSection" class="card">
-        <h2>Jadwal Ronda</h2>
-        <div id="patrolList" class="muted">Memuat jadwal ronda...</div>
-      </section>
-      <section id="garbageSection" class="card">
-        <h2>Jadwal Sampah</h2>
-        <div id="garbageList" class="muted">Memuat jadwal sampah...</div>
-      </section>
-    </div>
-
-    <section id="officersSection" class="card">
-      <h2>Struktur Pengurus</h2>
-      <div id="officersList" class="muted">Memuat pengurus...</div>
+      <div class="grid" id="pengurusList"></div>
     </section>
   </main>
 
-  <div class="modal-backdrop" id="loginModal" aria-hidden="true">
-    <div class="modal">
-      <div class="row-between">
-        <h3 style="margin:0;">Login Pengurus RT 005</h3>
-        <button type="button" class="btn" id="closeLoginBtn">Tutup</button>
-      </div>
-      <form id="loginForm">
-        <label for="loginEmail">Email</label>
-        <input type="email" id="loginEmail" required autocomplete="username" />
-        <label for="loginPassword">Password</label>
-        <input type="password" id="loginPassword" required autocomplete="current-password" />
-        <div style="margin-top:14px;display:flex;gap:8px;">
-          <button type="submit" class="btn btn-primary" id="loginSubmitBtn" style="flex:1;">Masuk</button>
-        </div>
-        <div id="loginMsg"></div>
-      </form>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="registerModal" aria-hidden="true">
-    <div class="modal">
-      <div class="row-between">
-        <h3 style="margin:0;">Daftar Akun Pengurus</h3>
-        <button type="button" class="btn" id="closeRegisterBtn">Tutup</button>
-      </div>
-      <form id="registerForm">
-        <label for="regName">Nama Lengkap</label>
-        <input type="text" id="regName" required />
-        <label for="regPosition">Jabatan</label>
-        <input type="text" id="regPosition" required placeholder="Contoh: Bendahara / Seksi Keamanan" />
-        <label for="regEmail">Email</label>
-        <input type="email" id="regEmail" required autocomplete="email" />
-        <label for="regWa">No. WhatsApp</label>
-        <input type="text" id="regWa" required />
-        <label for="regPassword">Password (min. 8 karakter)</label>
-        <input type="password" id="regPassword" minlength="8" required autocomplete="new-password" />
-        <div class="muted" style="margin-top:8px;">Pendaftaran memerlukan izin lokasi (GPS) dan persetujuan pembuat akun atau sekretaris.</div>
-        <div style="margin-top:14px;">
-          <button type="submit" class="btn btn-primary" id="regSubmitBtn" style="width:100%;">Kirim Pendaftaran</button>
-        </div>
-        <div id="registerMsg"></div>
-      </form>
-    </div>
-  </div>
-
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxLM4nX7ccndkeijdRkNygo23VuvAcWV3bschlxgogZmudiuONe5xT6XTjRM1Hr1kJdSw/exec';
-    let currentToken = '';
-    let currentUser = null;
+    const GAS_URL = "GANTI_DENGAN_URL_WEB_APP_GAS_ANDA";
+    // Opsional: endpoint Cloudflare Worker yang mengembalikan { uploadUrl, publicUrl, key }
+    const R2_UPLOAD_ENDPOINT = "";
 
-    function parseJsonResponse(rawText, status) {
-      let data;
-      try {
-        data = JSON.parse(rawText);
-      } catch (err) {
-        throw new Error(`Respons server bukan JSON (HTTP ${status}): ${rawText.slice(0, 140)}`);
-      }
-      if (status && (status < 200 || status >= 300)) {
-        throw new Error(data.error || `HTTP ${status}`);
-      }
-      return data;
-    }
+    let state = { token: localStorage.getItem("warga_token") || "", user: null, data: {} };
 
     async function apiPost(payload) {
-      const jsonBody = JSON.stringify(payload);
-      try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: jsonBody
-        });
-        const rawText = await res.text();
-        return parseJsonResponse(rawText, res.status);
-      } catch (primaryErr) {
-        const formBody = new URLSearchParams({ payload: jsonBody });
-        const res2 = await fetch(API_URL, {
-          method: 'POST',
-          redirect: 'follow',
-          body: formBody
-        });
-        const rawText2 = await res2.text();
-        return parseJsonResponse(rawText2, res2.status);
-      }
-    }
-
-    function apiJsonp(action, timeoutMs = 8000) {
-      return new Promise((resolve, reject) => {
-        const cbName = '__rt005_cb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
-        const script = document.createElement('script');
-        const timer = setTimeout(() => {
-          cleanup();
-          reject(new Error('JSONP timeout'));
-        }, timeoutMs);
-
-        function cleanup() {
-          clearTimeout(timer);
-          delete window[cbName];
-          if (script.parentNode) script.parentNode.removeChild(script);
-        }
-
-        window[cbName] = (data) => {
-          cleanup();
-          resolve(data);
-        };
-
-        const sep = API_URL.includes('?') ? '&' : '?';
-        script.src = `${API_URL}${sep}action=${encodeURIComponent(action)}&callback=${encodeURIComponent(cbName)}`;
-        script.onerror = () => {
-          cleanup();
-          reject(new Error('JSONP load error'));
-        };
-        document.body.appendChild(script);
+      const res = await fetch(GAS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ ...payload, token: state.token })
       });
+      return res.json();
     }
 
-    function escapeHtml(s) {
-      return String(s ?? '').replace(/[&<>"]/g, c => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'
-      }[c]));
-    }
-
-    function setSiteLogo(url) {
-      const img = document.getElementById('siteLogo');
-      if (!img) return;
-      if (!url) {
-        img.removeAttribute('src');
-        img.style.display = 'none';
-        return;
-      }
-      const sep = url.includes('?') ? '&' : '?';
-      img.style.display = 'inline-block';
-      img.src = url + sep + 't=' + Date.now();
-    }
-
-    function toggleCreatorLogoPanel(user) {
-      const panel = document.getElementById('creatorLogoPanel');
-      if (!panel) return;
-      panel.style.display = (user && user.role === 'creator') ? 'block' : 'none';
-    }
-
-    function renderList(elId, items, formatter, emptyText) {
-      const el = document.getElementById(elId);
-      if (!el) return;
-      if (!items || !items.length) {
-        el.innerHTML = `<div class="muted">${escapeHtml(emptyText)}</div>`;
-        return;
-      }
-      el.innerHTML = items.map(formatter).join('');
-    }
-
-    function applyPublicData(pub) {
-      if (!pub || !pub.ok) return;
-      if (pub.logoUrl) setSiteLogo(pub.logoUrl);
-
-      const agendas = pub.agendas || [];
-      const activities = pub.activities || [];
-      document.getElementById('statAgenda').textContent = agendas.length;
-      document.getElementById('statActivities').textContent = activities.length;
-
-      renderList('agendaList', agendas, x => `
-        <div class="item">
-          <strong>${escapeHtml(x.title)}</strong>
-          <div class="muted">${escapeHtml(x.date || '')} ${escapeHtml(x.time || '')} · ${escapeHtml(x.location || '')}</div>
-          <div>${escapeHtml(x.description || '')}</div>
-        </div>
-      `, 'Belum ada agenda terpublikasi.');
-
-      renderList('activitiesList', activities, x => `
-        <div class="item">
-          <strong>${escapeHtml(x.title)}</strong>
-          <div class="muted">${escapeHtml(x.date || '')} · ${escapeHtml(x.type || 'Kegiatan')}</div>
-          <div>${escapeHtml(x.description || '')}</div>
-        </div>
-      `, 'Belum ada kegiatan terpublikasi.');
-
-      renderList('patrolList', pub.patrols || [], x => `
-        <div class="item">
-          <strong>${escapeHtml(x.day || '')} — ${escapeHtml(x.time || '')}</strong>
-          <div class="muted">Petugas: ${escapeHtml(x.officers || '-')}</div>
-        </div>
-      `, 'Belum ada jadwal ronda.');
-
-      renderList('garbageList', pub.garbage || [], x => `
-        <div class="item">
-          <strong>${escapeHtml(x.day || '')} — ${escapeHtml(x.time || '')}</strong>
-          <div class="muted">Lokasi: ${escapeHtml(x.location || '-')}</div>
-        </div>
-      `, 'Belum ada jadwal sampah.');
-
-      renderList('officersList', pub.officers || [], x => `
-        <div class="item">
-          <strong>${escapeHtml(x.name || '')}</strong> — <span class="muted">${escapeHtml(x.position || '')}</span>
-          <div>${escapeHtml(x.bio || '')}</div>
-        </div>
-      `, 'Belum ada data pengurus.');
-    }
-
-    async function loadPublicSite() {
-      try {
-        const [pub, stats] = await Promise.all([
-          apiPost({ action: 'publicData' }),
-          apiPost({ action: 'publicStats' })
-        ]);
-        applyPublicData(pub);
-        if (stats && stats.ok) {
-          document.getElementById('statVisits').textContent = stats.total ?? 0;
-        }
-      } catch (e) {
-        try {
-          const [pub, stats] = await Promise.all([
-            apiJsonp('publicData'),
-            apiJsonp('publicStats')
-          ]);
-          applyPublicData(pub);
-          if (stats && stats.ok) {
-            document.getElementById('statVisits').textContent = stats.total ?? 0;
-          }
-        } catch (e2) {
-          renderList('agendaList', [], () => '', 'Data publik belum dapat dimuat dari server.');
-          renderList('activitiesList', [], () => '', 'Data publik belum dapat dimuat dari server.');
-          renderList('patrolList', [], () => '', 'Belum ada jadwal ronda.');
-          renderList('garbageList', [], () => '', 'Belum ada jadwal sampah.');
-          renderList('officersList', [], () => '', 'Belum ada data pengurus.');
-        }
-      }
-    }
-
-    async function recordVisitOnce() {
-      try {
-        const key = 'rt005_vid';
-        let vid = localStorage.getItem(key);
-        if (!vid) {
-          vid = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
-          localStorage.setItem(key, vid);
-        }
-        await apiPost({ action: 'visit', visitorId: vid });
-      } catch (e) {}
-    }
-
-    async function loadAdminData() {
-      if (!currentToken) return;
-      document.getElementById('sessionInfo').textContent =
-        `Masuk sebagai ${currentUser.name} (${currentUser.role})`;
-      toggleCreatorLogoPanel(currentUser);
-
-      try {
-        const sum = await apiPost({ action: 'privateSummary', token: currentToken });
-        if (sum && sum.ok && sum.balances) {
-          const fmt = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
-          document.getElementById('balancesBox').innerHTML = `
-            <div>Kas RT: <strong>${fmt(sum.balances.rt)}</strong></div>
-            <div>Kas Kebersihan: <strong>${fmt(sum.balances.clean)}</strong></div>
-            <div>Kas Indomaret/Lainnya: <strong>${fmt(sum.balances.indomaret)}</strong></div>
-          `;
-        }
-      } catch (err) {
-        document.getElementById('balancesBox').textContent = 'Gagal memuat saldo: ' + err.message;
-      }
-
-      const pendingBox = document.getElementById('pendingBox');
-      if (['creator', 'secretary'].includes(currentUser.role)) {
-        try {
-          const pend = await apiPost({ action: 'pendingList', token: currentToken });
-          if (pend && pend.ok && pend.pending && pend.pending.length) {
-            pendingBox.innerHTML = pend.pending.map(u => `
-              <div class="item">
-                <strong>${escapeHtml(u.name)}</strong> (${escapeHtml(u.email)})<br/>
-                <span class="muted">Jabatan: ${escapeHtml(u.position || '-')} · WA: ${escapeHtml(u.wa || '-')}</span>
-                <div class="action-row">
-                  <select id="role_${escapeHtml(u.id)}" style="max-width:210px;margin-top:0;">
-                    <option value="officer">officer (Petugas)</option>
-                    <option value="treasurer">treasurer (Bendahara)</option>
-                    <option value="secretary">secretary (Sekretaris)</option>
-                  </select>
-                  <button type="button" class="btn btn-primary" onclick="reviewUser('${escapeHtml(u.id)}', true)">Setujui</button>
-                  <button type="button" class="btn btn-danger" onclick="reviewUser('${escapeHtml(u.id)}', false)">Tolak</button>
-                </div>
-              </div>
-            `).join('');
-          } else {
-            pendingBox.textContent = 'Tidak ada pendaftar menunggu.';
-          }
-        } catch (err) {
-          pendingBox.textContent = 'Gagal memuat pendaftar: ' + err.message;
-        }
-      } else {
-        pendingBox.textContent = 'Hanya dapat diakses oleh creator atau sekretaris.';
-      }
-    }
-
-    window.reviewUser = async function(id, approve) {
-      const sel = document.getElementById('role_' + id);
-      const role = sel ? sel.value : 'officer';
-      const res = await apiPost({ action: 'reviewRegistration', token: currentToken, id, approve, role });
-      if (res.ok) {
-        await loadAdminData();
-      } else {
-        alert(res.error || 'Gagal memproses persetujuan.');
-      }
-    };
-
-    function getGeoPosition() {
-      return new Promise((resolve, reject) => {
-        if (!navigator.geolocation) {
-          reject(new Error('Browser tidak mendukung geolokasi.'));
-          return;
-        }
-        navigator.geolocation.getCurrentPosition(
-          pos => resolve(pos.coords),
-          () => reject(new Error('Izin lokasi (GPS) wajib diaktifkan untuk mendaftar.')),
-          { enableHighAccuracy: true, timeout: 10000 }
-        );
+    async function uploadToR2(file, folder) {
+      if (!R2_UPLOAD_ENDPOINT) return null;
+      const res = await fetch(R2_UPLOAD_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ filename: file.name, contentType: file.type, folder })
       });
+      const { uploadUrl, publicUrl, key } = await res.json();
+      await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
+      return { foto_url: publicUrl, storage_key: key };
     }
 
-    function readFileAsBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '');
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
+    async function login() {
+      const token = document.getElementById("tokenInput").value.trim();
+      state.token = token;
+      const out = await apiPost({ action: "login" });
+      if (!out.ok) return alert(out.error);
+      localStorage.setItem("warga_token", token);
+      state.user = out.user;
+      applyRoleUI();
     }
 
-    document.getElementById('openLoginBtn').addEventListener('click', () => {
-      document.getElementById('loginMsg').textContent = '';
-      document.getElementById('loginModal').classList.add('open');
-    });
-    document.getElementById('closeLoginBtn').addEventListener('click', () => {
-      document.getElementById('loginModal').classList.remove('open');
-    });
+    function logout() {
+      localStorage.removeItem("warga_token");
+      state.token = "";
+      state.user = null;
+      applyRoleUI();
+    }
 
-    document.getElementById('openRegisterBtn').addEventListener('click', () => {
-      document.getElementById('registerMsg').textContent = '';
-      document.getElementById('registerModal').classList.add('open');
-    });
-    document.getElementById('closeRegisterBtn').addEventListener('click', () => {
-      document.getElementById('registerModal').classList.remove('open');
-    });
+    function applyRoleUI() {
+      const role = state.user?.role || "warga";
+      const isStaff = role === "pengurus" || role === "creator";
+      const isCreator = role === "creator";
 
-    document.getElementById('registerForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const msg = document.getElementById('registerMsg');
-      const btn = document.getElementById('regSubmitBtn');
-      msg.className = 'muted';
-      msg.textContent = 'Mengambil lokasi & mengirim pendaftaran...';
-      btn.disabled = true;
+      document.getElementById("loginBox").classList.toggle("hidden", !!state.user);
+      document.getElementById("logoutBox").classList.toggle("hidden", !state.user);
+      document.getElementById("userLabel").textContent = state.user ? `${state.user.name} (${role})` : "";
+      document.getElementById("roleInfo").textContent = `Mode: ${role.toUpperCase()}`;
 
-      try {
-        const coords = await getGeoPosition();
-        const res = await apiPost({
-          action: 'register',
-          name: document.getElementById('regName').value.trim(),
-          position: document.getElementById('regPosition').value.trim(),
-          email: document.getElementById('regEmail').value.trim().toLowerCase(),
-          wa: document.getElementById('regWa').value.trim(),
-          password: document.getElementById('regPassword').value,
-          lat: coords.latitude,
-          lng: coords.longitude,
-          accuracy: coords.accuracy
-        });
-        if (!res.ok) throw new Error(res.error || 'Pendaftaran gagal.');
-        msg.className = 'msg-ok';
-        msg.textContent = res.message || 'Pendaftaran terkirim. Menunggu persetujuan creator atau sekretaris.';
-        e.target.reset();
-      } catch (err) {
-        msg.className = 'msg-err';
-        msg.textContent = err.message;
-      } finally {
-        btn.disabled = false;
+      document.querySelectorAll(".staff-only").forEach(el => el.classList.toggle("hidden", !isStaff));
+      document.querySelectorAll(".creator-only").forEach(el => el.classList.toggle("hidden", !isCreator));
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
+      document.getElementById("tab-" + tab).classList.remove("hidden");
+    }
+
+    async function loadData() {
+      const res = await fetch(GAS_URL);
+      const out = await res.json();
+      if (!out.ok) return alert(out.error);
+      state.data = out;
+      renderAll();
+    }
+
+    function renderAll() {
+      const d = state.data;
+      const role = state.user?.role || "warga";
+      const isStaff = role === "pengurus" || role === "creator";
+      const isCreator = role === "creator";
+
+      // Posts
+      document.getElementById("postsList").innerHTML = (d.posts || []).map(p => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;gap:8px">
+            <div>
+              <span class="muted">[${(p.tipe || "").toUpperCase()}] ${p.waktu_kegiatan || ""}</span>
+              <h3 style="margin:4px 0">${p.judul || ""}</h3>
+            </div>
+            ${isStaff ? `<button class="btn btn-danger" onclick="deleteItem('deletePost','${p.id}')">Hapus</button>` : ""}
+          </div>
+          <p>${p.deskripsi || ""}</p>
+          <div class="gallery">
+            ${(p.photos || []).map(ph => `<img src="${ph.foto_url}" alt="foto" />`).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      // Ronda
+      document.getElementById("rondaBody").innerHTML = (d.ronda || []).map(r => `
+        <tr>
+          <td>${r.tanggal || ""}</td><td>${r.shift_waktu || ""}</td><td>${r.pos_lokasi || ""}</td>
+          <td>${r.petugas || ""}</td><td>${r.catatan || ""}</td>
+          ${isStaff ? `<td>
+            <button class="btn btn-outline" onclick='editRonda(${JSON.stringify(r)})'>Edit</button>
+            <button class="btn btn-danger" onclick="deleteItem('deleteRonda','${r.id}')">Hapus</button>
+          </td>` : ""}
+        </tr>
+      `).join("");
+
+      // Sampah
+      document.getElementById("sampahBody").innerHTML = (d.sampah || []).map(s => `
+        <tr>
+          <td>${s.hari_atau_tanggal || ""}</td><td>${s.waktu_angkut || ""}</td><td>${s.zona || ""}</td>
+          <td>${s.jenis_sampah || ""}</td><td>${s.petugas || ""}</td>
+          ${isStaff ? `<td>
+            <button class="btn btn-outline" onclick='editSampah(${JSON.stringify(s)})'>Edit</button>
+            <button class="btn btn-danger" onclick="deleteItem('deleteSampah','${s.id}')">Hapus</button>
+          </td>` : ""}
+        </tr>
+      `).join("");
+
+      // Agenda
+      document.getElementById("agendaBody").innerHTML = (d.agenda || []).map(a => `
+        <tr>
+          <td><strong>${a.judul_agenda || ""}</strong><div class="muted">${a.deskripsi || ""}</div></td>
+          <td>${a.tanggal_mulai || ""}</td><td>${a.lokasi || ""}</td><td>${a.status || ""}</td>
+          ${isStaff ? `<td>
+            <button class="btn btn-outline" onclick='editAgenda(${JSON.stringify(a)})'>Edit</button>
+            <button class="btn btn-danger" onclick="deleteItem('deleteAgenda','${a.id}')">Hapus</button>
+          </td>` : ""}
+        </tr>
+      `).join("");
+
+      // Pengurus
+      document.getElementById("pengurusList").innerHTML = (d.pengurus || []).map(p => `
+        <div class="card" style="text-align:center">
+          <img class="avatar" src="${p.foto_url || "https://via.placeholder.com/84"}" alt="${p.nama}" />
+          <h4 style="margin:8px 0 2px">${p.nama || ""}</h4>
+          <div class="muted">${p.jabatan || ""}</div>
+          ${isCreator ? `<div style="margin-top:10px">
+            <button class="btn btn-outline" onclick='editPengurus(${JSON.stringify(p)})'>Edit</button>
+            <button class="btn btn-danger" onclick="deleteItem('deletePengurus','${p.id}')">Hapus</button>
+          </div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    async function createPost() {
+      const files = Array.from(document.getElementById("postFiles").files || []);
+      const manualUrls = document.getElementById("postUrls").value.split(",").map(s => s.trim()).filter(Boolean);
+      const photos = manualUrls.map((url, i) => ({ foto_url: url, storage_key: "", urutan: i }));
+
+      for (const f of files) {
+        const uploaded = await uploadToR2(f, "posts");
+        if (uploaded) photos.push(uploaded);
       }
-    });
 
-    document.getElementById('loginForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const msg = document.getElementById('loginMsg');
-      const btn = document.getElementById('loginSubmitBtn');
-      msg.className = 'muted';
-      msg.textContent = 'Memeriksa kredensial...';
-      btn.disabled = true;
-
-      const email = document.getElementById('loginEmail').value.trim();
-      const password = document.getElementById('loginPassword').value;
-
-      try {
-        const data = await apiPost({ action: 'login', email, password });
-        if (!data.ok) {
-          msg.className = 'msg-err';
-          msg.textContent = data.error || 'Email atau password salah.';
-          return;
+      const out = await apiPost({
+        action: "createPost",
+        data: {
+          tipe: document.getElementById("postTipe").value,
+          judul: document.getElementById("postJudul").value,
+          waktu_kegiatan: document.getElementById("postWaktu").value,
+          deskripsi: document.getElementById("postDeskripsi").value,
+          photos
         }
+      });
+      if (!out.ok) return alert(out.error);
+      document.getElementById("postJudul").value = "";
+      document.getElementById("postDeskripsi").value = "";
+      document.getElementById("postFiles").value = "";
+      document.getElementById("postUrls").value = "";
+      loadData();
+    }
 
-        currentToken = data.token;
-        currentUser = data.user;
-        document.getElementById('loginModal').classList.remove('open');
-        document.getElementById('openLoginBtn').style.display = 'none';
-        document.getElementById('openRegisterBtn').style.display = 'none';
-        document.getElementById('logoutBtn').style.display = 'inline-block';
-        document.getElementById('dashboardSection').style.display = 'block';
-        await loadAdminData();
-      } catch (err) {
-        msg.className = 'msg-err';
-        msg.textContent = 'Gagal login: ' + err.message + ' (Pastikan deployment Apps Script = Anyone & tidak diblokir ekstensi/jaringan).';
-      } finally {
-        btn.disabled = false;
+    async function saveRonda() {
+      const out = await apiPost({
+        action: "saveRonda",
+        data: {
+          id: document.getElementById("rondaId").value,
+          tanggal: document.getElementById("rondaTanggal").value,
+          shift_waktu: document.getElementById("rondaShift").value,
+          pos_lokasi: document.getElementById("rondaPos").value,
+          petugas: document.getElementById("rondaPetugas").value,
+          catatan: document.getElementById("rondaCatatan").value
+        }
+      });
+      if (!out.ok) return alert(out.error);
+      resetRonda(); loadData();
+    }
+    function editRonda(r) {
+      rondaId.value = r.id; rondaTanggal.value = r.tanggal; rondaShift.value = r.shift_waktu;
+      rondaPos.value = r.pos_lokasi; rondaPetugas.value = r.petugas; rondaCatatan.value = r.catatan;
+    }
+    function resetRonda() { rondaId.value = rondaTanggal.value = rondaShift.value = rondaPos.value = rondaPetugas.value = rondaCatatan.value = ""; }
+
+    async function saveSampah() {
+      const out = await apiPost({
+        action: "saveSampah",
+        data: {
+          id: sampahId.value, hari_atau_tanggal: sampahHari.value, waktu_angkut: sampahWaktu.value,
+          zona: sampahZona.value, jenis_sampah: sampahJenis.value, petugas: sampahPetugas.value
+        }
+      });
+      if (!out.ok) return alert(out.error);
+      resetSampah(); loadData();
+    }
+    function editSampah(s) {
+      sampahId.value = s.id; sampahHari.value = s.hari_atau_tanggal; sampahWaktu.value = s.waktu_angkut;
+      sampahZona.value = s.zona; sampahJenis.value = s.jenis_sampah; sampahPetugas.value = s.petugas;
+    }
+    function resetSampah() { sampahId.value = sampahHari.value = sampahWaktu.value = sampahZona.value = sampahJenis.value = sampahPetugas.value = ""; }
+
+    async function saveAgenda() {
+      const out = await apiPost({
+        action: "saveAgenda",
+        data: {
+          id: agendaId.value, judul_agenda: agendaJudul.value, tanggal_mulai: agendaMulai.value,
+          tanggal_selesai: agendaSelesai.value, lokasi: agendaLokasi.value,
+          deskripsi: agendaDeskripsi.value, status: agendaStatus.value
+        }
+      });
+      if (!out.ok) return alert(out.error);
+      resetAgenda(); loadData();
+    }
+    function editAgenda(a) {
+      agendaId.value = a.id; agendaJudul.value = a.judul_agenda; agendaMulai.value = a.tanggal_mulai;
+      agendaSelesai.value = a.tanggal_selesai; agendaLokasi.value = a.lokasi; agendaDeskripsi.value = a.deskripsi; agendaStatus.value = a.status;
+    }
+    function resetAgenda() { agendaId.value = agendaJudul.value = agendaMulai.value = agendaSelesai.value = agendaLokasi.value = agendaDeskripsi.value = ""; }
+
+    async function savePengurus() {
+      let foto_url = pengurusFotoLama.value;
+      let storage_key = "";
+      const file = pengurusFotoFile.files[0];
+      if (file) {
+        const up = await uploadToR2(file, "pengurus");
+        if (up) { foto_url = up.foto_url; storage_key = up.storage_key; }
       }
-    });
+      const out = await apiPost({
+        action: "savePengurus",
+        data: {
+          id: pengurusId.value, foto_url, storage_key,
+          nama: pengurusNama.value, jabatan: pengurusJabatan.value, urutan_tampil: pengurusUrutan.value
+        }
+      });
+      if (!out.ok) return alert(out.error);
+      resetPengurus(); loadData();
+    }
+    function editPengurus(p) {
+      pengurusId.value = p.id; pengurusFotoLama.value = p.foto_url; pengurusNama.value = p.nama;
+      pengurusJabatan.value = p.jabatan; pengurusUrutan.value = p.urutan_tampil;
+    }
+    function resetPengurus() { pengurusId.value = pengurusFotoLama.value = pengurusNama.value = pengurusJabatan.value = pengurusFotoFile.value = ""; pengurusUrutan.value = 1; }
 
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-      currentToken = '';
-      currentUser = null;
-      toggleCreatorLogoPanel(null);
-      document.getElementById('dashboardSection').style.display = 'none';
-      document.getElementById('logoutBtn').style.display = 'none';
-      document.getElementById('openLoginBtn').style.display = 'inline-block';
-      document.getElementById('openRegisterBtn').style.display = 'inline-block';
-    });
+    async function deleteItem(action, id) {
+      if (!confirm("Yakin ingin menghapus data ini?")) return;
+      const out = await apiPost({ action, id });
+      if (!out.ok) return alert(out.error);
+      loadData();
+    }
 
-    document.getElementById('refreshAdminBtn').addEventListener('click', loadAdminData);
-
-    document.getElementById('uploadLogoBtn').addEventListener('click', async () => {
-      const input = document.getElementById('logoFileInput');
-      const status = document.getElementById('logoUploadStatus');
-      const file = input.files && input.files[0];
-
-      if (!file) {
-        status.className = 'msg-err';
-        status.textContent = 'Pilih file foto logo terlebih dahulu.';
-        return;
+    (async function init() {
+      if (state.token) {
+        const out = await apiPost({ action: "login" });
+        if (out.ok) state.user = out.user;
       }
-      if (file.size > 3 * 1024 * 1024) {
-        status.className = 'msg-err';
-        status.textContent = 'Ukuran file maksimal 3 MB.';
-        return;
-      }
-
-      status.className = 'muted';
-      status.textContent = 'Mengunggah logo...';
-
-      try {
-        const photoBase64 = await readFileAsBase64(file);
-        const data = await apiPost({
-          action: 'uploadLogo',
-          token: currentToken,
-          photoBase64,
-          photoType: file.type,
-          photoName: file.name
-        });
-        if (!data.ok) throw new Error(data.error || 'Gagal mengunggah logo.');
-
-        setSiteLogo(data.logoUrl);
-        input.value = '';
-        status.className = 'msg-ok';
-        status.textContent = 'Logo berhasil diperbarui dan langsung tampil di website.';
-      } catch (err) {
-        status.className = 'msg-err';
-        status.textContent = 'Error: ' + err.message;
-      }
-    });
-
-    recordVisitOnce();
-    loadPublicSite();
+      applyRoleUI();
+      loadData();
+    })();
   </script>
 </body>
 </html>
