@@ -21,7 +21,6 @@
     body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5; }
     .hidden { display: none !important; }
 
-    /* HEADER PUBLIK */
     header {
       background: linear-gradient(135deg, #0b1120 0%, #0f766e 100%);
       color: #fff;
@@ -44,7 +43,6 @@
     .brand h1 { margin: 0; font-size: 20px; }
     .brand p { margin: 2px 0 0; font-size: 13px; opacity: .9; }
 
-    /* NAVIGASI */
     nav {
       position: sticky; top: 0; z-index: 20;
       background: #fff; border-bottom: 1px solid var(--line);
@@ -133,7 +131,6 @@
 </head>
 <body>
 
-  <!-- HEADER -->
   <header>
     <div class="header-inner">
       <div class="brand">
@@ -150,7 +147,6 @@
     </div>
   </header>
 
-  <!-- NAVIGASI CEPAT -->
   <nav>
     <div class="nav-inner">
       <button onclick="scrollToId('sec-posts')">Kegiatan &amp; Info</button>
@@ -158,16 +154,12 @@
       <button onclick="scrollToId('sec-sampah')">Jadwal Sampah</button>
       <button onclick="scrollToId('sec-agenda')">Agenda Warga</button>
       <button onclick="scrollToId('sec-pengurus')">Struktur Pengurus</button>
-      <button onclick="scrollToId('portal-section')">Daftar / Login Pengurus &amp; Creator</button>
+      <button onclick="scrollToId('portal-section')">Daftar Pengurus &amp; Login</button>
     </div>
   </nav>
 
   <main>
-    <!-- ===================================================
-         1. TAMPILAN PUBLIK WARGA (TANPA LOGIN)
-         =================================================== -->
-
-    <!-- KEGIATAN & INFORMASI -->
+    <!-- TAMPILAN PUBLIK WARGA (TANPA LOGIN) -->
     <section id="sec-posts">
       <div class="section-title">
         <h2>Kegiatan &amp; Informasi Warga</h2>
@@ -176,11 +168,8 @@
       <div id="postsList"><div class="card muted">Memuat data kegiatan &amp; informasi...</div></div>
     </section>
 
-    <!-- JADWAL RONDA -->
     <section id="sec-ronda">
-      <div class="section-title">
-        <h2>Jadwal Ronda</h2>
-      </div>
+      <div class="section-title"><h2>Jadwal Ronda</h2></div>
       <div class="card table-wrap">
         <table>
           <thead>
@@ -194,11 +183,8 @@
       </div>
     </section>
 
-    <!-- JADWAL SAMPAH -->
     <section id="sec-sampah">
-      <div class="section-title">
-        <h2>Jadwal Pengangkutan Sampah</h2>
-      </div>
+      <div class="section-title"><h2>Jadwal Pengangkutan Sampah</h2></div>
       <div class="card table-wrap">
         <table>
           <thead>
@@ -212,11 +198,8 @@
       </div>
     </section>
 
-    <!-- AGENDA WARGA -->
     <section id="sec-agenda">
-      <div class="section-title">
-        <h2>Agenda Warga</h2>
-      </div>
+      <div class="section-title"><h2>Agenda Warga</h2></div>
       <div class="card table-wrap">
         <table>
           <thead>
@@ -230,62 +213,53 @@
       </div>
     </section>
 
-    <!-- STRUKTUR PENGURUS -->
     <section id="sec-pengurus">
-      <div class="section-title">
-        <h2>Struktur Pengurus</h2>
-      </div>
+      <div class="section-title"><h2>Struktur Pengurus</h2></div>
       <div class="grid" id="pengurusList"></div>
     </section>
 
-    <!-- ===================================================
-         2. PORTAL PENDAFTARAN & LOGIN PENGURUS / CREATOR
-            (BERADA DI DALAM WEB, SETELAH INFORMASI WARGA)
-         =================================================== -->
+    <!-- PORTAL PENDAFTARAN PENGURUS (SAJA) & LOGIN CREATOR/PENGURUS -->
     <div class="divider"></div>
 
     <section id="portal-section" class="portal-box">
       <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:14px">
         <div>
-          <h2 style="margin:0;font-size:20px">Portal Pendaftaran Pengurus &amp; Creator</h2>
-          <p class="muted" style="margin:2px 0 0">Warga tidak perlu login untuk melihat informasi di atas. Bagian ini khusus untuk mendaftar sebagai pengurus atau login Creator/Pengurus.</p>
+          <h2 style="margin:0;font-size:20px">Portal Pendaftaran Pengurus &amp; Login Creator</h2>
+          <p class="muted" style="margin:2px 0 0">Warga tidak perlu login. Pendaftaran hanya untuk calon pengurus (menunggu persetujuan Creator). Akun Creator tidak dibuka untuk pendaftaran.</p>
         </div>
         <span class="badge" id="roleBadge">MODE WARGA</span>
       </div>
 
-      <!-- TAB PORTAL SAAT BELUM LOGIN -->
       <div id="guestPortal">
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
-          <!-- Form Daftar Pengurus -->
+          <!-- Form Daftar Pengurus (Hanya Pengurus) -->
           <div class="card" style="margin:0">
-            <h3 style="margin-top:0">Daftar Jadi Pengurus</h3>
+            <h3 style="margin-top:0">Form Pendaftaran Pengurus</h3>
             <div class="row" style="grid-template-columns:1fr">
-              <input id="regNama" placeholder="Nama lengkap" />
+              <input id="regNama" placeholder="Nama lengkap calon pengurus" />
               <input id="regHp" placeholder="No. WhatsApp / HP" />
               <input id="regJabatan" placeholder="Jabatan yang diajukan (mis. Seksi Keamanan)" />
               <textarea id="regAlasan" placeholder="Alasan / keterangan singkat..."></textarea>
             </div>
-            <button class="btn" onclick="registerPengurus()">Kirim Pendaftaran</button>
+            <button class="btn" onclick="registerPengurus()">Kirim Pendaftaran Pengurus</button>
           </div>
 
-          <!-- Form Login Creator / Pengurus -->
+          <!-- Login Creator (Pembuat Web) / Pengurus Terdaftar -->
           <div class="card" style="margin:0">
             <h3 style="margin-top:0">Login Creator / Pengurus</h3>
             <div class="row" style="grid-template-columns:1fr">
-              <input id="loginEmail" type="email" placeholder="Email Creator (pengurusartima@gmail.com)" />
+              <input id="loginEmail" type="email" placeholder="Email Creator (khusus pembuat web)" />
               <input id="loginPass" type="password" placeholder="Password Creator atau Kode Pengurus (PGR-...)" />
-              <input id="gasUrlInput" type="url" placeholder="URL Web App GAS (/exec)" />
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn" onclick="loginPortal()">Masuk Portal</button>
+              <button class="btn" onclick="loginPortal()">Masuk</button>
               <button class="btn-outline" onclick="togglePass()">Lihat Password</button>
             </div>
-            <p class="muted" style="margin-top:8px">Pengurus yang sudah disetujui Creator cukup mengisi kolom <strong>Kode Pengurus (PGR-...)</strong> tanpa email.</p>
+            <p class="muted" style="margin-top:8px">Pengurus yang sudah disetujui Creator cukup mengisi <strong>Kode Pengurus (PGR-...)</strong>.</p>
           </div>
         </div>
       </div>
 
-      <!-- DASHBOARD INTERNAL (HANYA MUNCUL SETELAH LOGIN) -->
       <div id="authPortal" class="hidden">
         <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:14px;padding:12px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:12px">
           <div>
@@ -293,7 +267,7 @@
             <div class="muted" id="userRoleDesc">Akses aktif</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn-outline" onclick="openConfig()">Pengaturan GAS &amp; R2</button>
+            <button class="btn-outline" onclick="openR2Config()">Atur R2 Upload</button>
             <button class="btn-danger" onclick="logoutPortal()">Keluar</button>
           </div>
         </div>
@@ -306,7 +280,7 @@
           <div class="kpi creator-only hidden"><div class="muted">Pending Pengurus</div><div class="num" id="kpiPending" style="color:#b45309">0</div></div>
         </div>
 
-        <!-- PANEL PERSETUJUAN PENGURUS (HANYA CREATOR) -->
+        <!-- PERSETUJUAN PENGURUS (HANYA CREATOR) -->
         <div class="card creator-only hidden">
           <h3 style="margin-top:0">Persetujuan Pendaftaran Pengurus (Khusus Creator)</h3>
           <div class="table-wrap">
@@ -321,7 +295,7 @@
           </div>
         </div>
 
-        <!-- FORM KELOLA KEGIATAN & INFO -->
+        <!-- KEGIATAN & INFO -->
         <div class="card staff-only hidden">
           <h3 style="margin-top:0">Tambah Kegiatan / Informasi</h3>
           <div class="row">
@@ -341,7 +315,7 @@
           <button class="btn" onclick="createPost()">Publikasikan</button>
         </div>
 
-        <!-- FORM KELOLA JADWAL RONDA -->
+        <!-- JADWAL RONDA -->
         <div class="card staff-only hidden">
           <h3 style="margin-top:0">Tambah / Edit Jadwal Ronda</h3>
           <input type="hidden" id="rondaId" />
@@ -356,7 +330,7 @@
           <button class="btn-outline" onclick="resetRonda()">Reset</button>
         </div>
 
-        <!-- FORM KELOLA JADWAL SAMPAH -->
+        <!-- JADWAL SAMPAH -->
         <div class="card staff-only hidden">
           <h3 style="margin-top:0">Tambah / Edit Jadwal Sampah</h3>
           <input type="hidden" id="sampahId" />
@@ -371,7 +345,7 @@
           <button class="btn-outline" onclick="resetSampah()">Reset</button>
         </div>
 
-        <!-- FORM KELOLA AGENDA WARGA -->
+        <!-- AGENDA WARGA -->
         <div class="card staff-only hidden">
           <h3 style="margin-top:0">Tambah / Edit Agenda Warga</h3>
           <input type="hidden" id="agendaId" />
@@ -394,7 +368,7 @@
           <button class="btn-outline" onclick="resetAgenda()">Reset</button>
         </div>
 
-        <!-- FORM STRUKTUR PENGURUS (HANYA CREATOR) -->
+        <!-- STRUKTUR PENGURUS (HANYA CREATOR) -->
         <div class="card creator-only hidden">
           <h3 style="margin-top:0">Kelola Struktur Pengurus (Khusus Creator)</h3>
           <input type="hidden" id="pengurusId" />
@@ -413,35 +387,26 @@
   </main>
 
   <script>
-    const DEFAULT_GAS_URL = "GANTI_DENGAN_URL_WEB_APP_GAS_ANDA";
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbxLM4nX7ccndkeijdRkNygo23VuvAcWV3bschlxgogZmudiuONe5xT6XTjRM1Hr1kJdSw/exec";
     let cfg = {
-      gasUrl: localStorage.getItem("cfg_gas_url") || DEFAULT_GAS_URL,
       r2Endpoint: localStorage.getItem("cfg_r2_url") || "",
       token: localStorage.getItem("cfg_token") || ""
     };
     let state = { user: null, data: {} };
 
-    function scrollToId(id) {
-      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-    }
+    function scrollToId(id) { document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); }
+    function togglePass() { loginPass.type = loginPass.type === "password" ? "text" : "password"; }
 
-    function togglePass() {
-      loginPass.type = loginPass.type === "password" ? "text" : "password";
-    }
-
-    function openConfig() {
-      const g = prompt("URL Web App GAS (/exec):", cfg.gasUrl);
-      if (g !== null) cfg.gasUrl = g.trim();
+    function openR2Config() {
+      if (!["pengurus", "creator"].includes(state.user?.role)) return;
       const r = prompt("URL Endpoint Cloudflare R2 (opsional):", cfg.r2Endpoint);
-      if (r !== null) cfg.r2Endpoint = r.trim();
-      localStorage.setItem("cfg_gas_url", cfg.gasUrl);
+      if (r === null) return;
+      cfg.r2Endpoint = r.trim();
       localStorage.setItem("cfg_r2_url", cfg.r2Endpoint);
-      gasUrlInput.value = cfg.gasUrl;
-      loadData();
     }
 
     async function apiPost(payload) {
-      const res = await fetch(cfg.gasUrl, {
+      const res = await fetch(GAS_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ ...payload, token: cfg.token })
@@ -464,21 +429,13 @@
     async function loginPortal() {
       const email = loginEmail.value.trim();
       const pass = loginPass.value.trim();
-      const urlVal = gasUrlInput.value.trim();
-      if (urlVal) {
-        cfg.gasUrl = urlVal;
-        localStorage.setItem("cfg_gas_url", cfg.gasUrl);
-      }
-      if (!cfg.gasUrl || cfg.gasUrl.includes("GANTI_DENGAN_URL")) {
-        return alert("Isi URL Web App GAS (/exec) terlebih dahulu.");
-      }
       if (!pass) return alert("Masukkan Password Creator atau Kode Pengurus.");
 
       const payload = email
         ? { action: "login", email, password: pass }
         : { action: "login", token: pass };
 
-      const res = await fetch(cfg.gasUrl, {
+      const res = await fetch(GAS_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
@@ -513,8 +470,8 @@
       if (state.user) {
         userName.textContent = `${state.user.name} (${role.toUpperCase()})`;
         userRoleDesc.textContent = isCreator
-          ? "Akses penuh: Persetujuan pengurus, Struktur pengurus, dan seluruh konten warga."
-          : "Akses pengurus: Kelola Kegiatan & Info, Jadwal Ronda, Jadwal Sampah, dan Agenda.";
+          ? "Akses Creator: Persetujuan pengurus, Struktur pengurus, dan seluruh konten warga."
+          : "Akses Pengurus: Kelola Kegiatan & Info, Jadwal Ronda, Jadwal Sampah, dan Agenda.";
       }
 
       document.querySelectorAll(".staff-only").forEach(el => el.classList.toggle("hidden", !isStaff));
@@ -522,13 +479,9 @@
     }
 
     async function loadData() {
-      if (!cfg.gasUrl || cfg.gasUrl.includes("GANTI_DENGAN_URL")) {
-        postsList.innerHTML = `<div class="card muted">URL Web App GAS belum diatur. Scroll ke bawah ke <strong>Portal Creator / Pengurus</strong> untuk mengisi URL Web App GAS (/exec).</div>`;
-        return;
-      }
       try {
-        const sep = cfg.gasUrl.includes("?") ? "&" : "?";
-        const res = await fetch(`${cfg.gasUrl}${sep}token=${encodeURIComponent(cfg.token)}`);
+        const sep = GAS_URL.includes("?") ? "&" : "?";
+        const res = await fetch(`${GAS_URL}${sep}token=${encodeURIComponent(cfg.token)}`);
         const out = await res.json();
         if (!out.ok) return alert(out.error || "Gagal memuat data.");
 
@@ -541,7 +494,7 @@
         applyRoleUI();
         renderAll();
       } catch (err) {
-        postsList.innerHTML = `<div class="card" style="color:#dc2626">Gagal memuat data dari GAS: ${esc(err.message)}</div>`;
+        postsList.innerHTML = `<div class="card" style="color:#dc2626">Gagal memuat data: ${esc(err.message)}</div>`;
       }
     }
 
@@ -557,20 +510,16 @@
     }
 
     function renderAll() {
-      const d = state.data;
-      const dash = d.dashboard || {};
+      const d = state.data, dash = d.dashboard || {};
       const role = state.user?.role || "warga";
-      const isStaff = role === "pengurus" || role === "creator";
-      const isCreator = role === "creator";
+      const isStaff = role === "pengurus" || role === "creator", isCreator = role === "creator";
 
       if (isStaff) {
         kpiPosts.textContent = dash.total_posts ?? (d.posts || []).length;
         kpiRonda.textContent = dash.total_ronda ?? (d.ronda || []).length;
         kpiSampah.textContent = dash.total_sampah ?? (d.sampah || []).length;
         kpiAgenda.textContent = dash.total_agenda ?? (d.agenda || []).length;
-        if (isCreator) {
-          kpiPending.textContent = dash.total_pending ?? (d.registrations || []).filter(r => r.status === "pending").length;
-        }
+        if (isCreator) kpiPending.textContent = dash.total_pending ?? (d.registrations || []).filter(r => r.status === "pending").length;
       }
 
       postsList.innerHTML = (d.posts || []).map(p => `
@@ -624,11 +573,8 @@
       if (isCreator) {
         approvalBody.innerHTML = (d.registrations || []).map(u => `
           <tr>
-            <td><strong>${esc(u.nama)}</strong></td>
-            <td>${esc(u.no_hp)}</td>
-            <td>${esc(u.jabatan_diajukan)}</td>
-            <td>${esc(u.alasan || "-")}</td>
-            <td><span class="pill pill-${esc(u.status)}">${esc(u.status)}</span></td>
+            <td><strong>${esc(u.nama)}</strong></td><td>${esc(u.no_hp)}</td><td>${esc(u.jabatan_diajukan)}</td>
+            <td>${esc(u.alasan || "-")}</td><td><span class="pill pill-${esc(u.status)}">${esc(u.status)}</span></td>
             <td>${u.token ? `<code>${esc(u.token)}</code> <button class="btn-outline" onclick="copyCode('${esc(u.token)}')">Salin</button>` : "-"}</td>
             <td style="white-space:nowrap">
               <button class="btn-ok" onclick="reviewPengurus('${esc(u.id)}','approved')">Setujui</button>
@@ -640,64 +586,40 @@
     }
 
     async function registerPengurus() {
-      if (!cfg.gasUrl || cfg.gasUrl.includes("GANTI_DENGAN_URL")) return alert("URL Web App GAS belum diatur.");
-      const out = await apiPost({
-        action: "registerPengurus",
-        data: { nama: regNama.value, no_hp: regHp.value, jabatan_diajukan: regJabatan.value, alasan: regAlasan.value }
-      });
+      const out = await apiPost({ action: "registerPengurus", data: { nama: regNama.value, no_hp: regHp.value, jabatan_diajukan: regJabatan.value, alasan: regAlasan.value } });
       alert(out.message || out.error);
       if (out.ok) regNama.value = regHp.value = regJabatan.value = regAlasan.value = "";
     }
-
     async function reviewPengurus(id, decision) {
       const out = await apiPost({ action: "reviewPengurus", id, decision });
       if (!out.ok) return alert(out.error);
       if (out.token) alert(`Disetujui! Kode akses pengurus: ${out.token}`);
       await loadData();
     }
-
     async function createPost() {
       const files = Array.from(postFiles.files || []);
       const photos = postUrls.value.split(",").map(s => s.trim()).filter(Boolean).map((foto_url, urutan) => ({ foto_url, storage_key: "", urutan }));
       for (const f of files) { const up = await uploadToR2(f, "posts"); if (up) photos.push(up); }
-      const out = await apiPost({
-        action: "createPost",
-        data: { tipe: postTipe.value, judul: postJudul.value, waktu_kegiatan: postWaktu.value, deskripsi: postDeskripsi.value, photos }
-      });
+      const out = await apiPost({ action: "createPost", data: { tipe: postTipe.value, judul: postJudul.value, waktu_kegiatan: postWaktu.value, deskripsi: postDeskripsi.value, photos } });
       if (!out.ok) return alert(out.error);
       postJudul.value = postDeskripsi.value = postUrls.value = ""; postFiles.value = "";
       await loadData();
     }
-
     async function saveRonda() { const out = await apiPost({ action: "saveRonda", data: { id: rondaId.value, tanggal: rondaTanggal.value, shift_waktu: rondaShift.value, pos_lokasi: rondaPos.value, petugas: rondaPetugas.value, catatan: rondaCatatan.value } }); if (!out.ok) return alert(out.error); resetRonda(); await loadData(); }
     function editRonda(r) { rondaId.value=r.id; rondaTanggal.value=r.tanggal; rondaShift.value=r.shift_waktu; rondaPos.value=r.pos_lokasi; rondaPetugas.value=r.petugas; rondaCatatan.value=r.catatan; scrollToId("portal-section"); }
     function resetRonda() { rondaId.value=rondaTanggal.value=rondaShift.value=rondaPos.value=rondaPetugas.value=rondaCatatan.value=""; }
-
     async function saveSampah() { const out = await apiPost({ action: "saveSampah", data: { id: sampahId.value, hari_atau_tanggal: sampahHari.value, waktu_angkut: sampahWaktu.value, zona: sampahZona.value, jenis_sampah: sampahJenis.value, petugas: sampahPetugas.value } }); if (!out.ok) return alert(out.error); resetSampah(); await loadData(); }
     function editSampah(s) { sampahId.value=s.id; sampahHari.value=s.hari_atau_tanggal; sampahWaktu.value=s.waktu_angkut; sampahZona.value=s.zona; sampahJenis.value=s.jenis_sampah; sampahPetugas.value=s.petugas; scrollToId("portal-section"); }
     function resetSampah() { sampahId.value=sampahHari.value=sampahWaktu.value=sampahZona.value=sampahJenis.value=sampahPetugas.value=""; }
-
     async function saveAgenda() { const out = await apiPost({ action: "saveAgenda", data: { id: agendaId.value, judul_agenda: agendaJudul.value, tanggal_mulai: agendaMulai.value, tanggal_selesai: agendaSelesai.value, lokasi: agendaLokasi.value, deskripsi: agendaDeskripsi.value, status: agendaStatus.value } }); if (!out.ok) return alert(out.error); resetAgenda(); await loadData(); }
     function editAgenda(a) { agendaId.value=a.id; agendaJudul.value=a.judul_agenda; agendaMulai.value=a.tanggal_mulai; agendaSelesai.value=a.tanggal_selesai; agendaLokasi.value=a.lokasi; agendaDeskripsi.value=a.deskripsi; agendaStatus.value=a.status; scrollToId("portal-section"); }
     function resetAgenda() { agendaId.value=agendaJudul.value=agendaMulai.value=agendaSelesai.value=agendaLokasi.value=agendaDeskripsi.value=""; }
-
-    async function savePengurus() {
-      let foto_url = pengurusFotoLama.value, storage_key = "";
-      const file = pengurusFotoFile.files[0];
-      if (file) { const up = await uploadToR2(file, "pengurus"); if (up) { foto_url = up.foto_url; storage_key = up.storage_key; } }
-      const out = await apiPost({ action: "savePengurus", data: { id: pengurusId.value, foto_url, storage_key, nama: pengurusNama.value, jabatan: pengurusJabatan.value, urutan_tampil: pengurusUrutan.value } });
-      if (!out.ok) return alert(out.error); resetPengurus(); await loadData();
-    }
+    async function savePengurus() { let foto_url = pengurusFotoLama.value, storage_key = ""; const file = pengurusFotoFile.files[0]; if (file) { const up = await uploadToR2(file, "pengurus"); if (up) { foto_url = up.foto_url; storage_key = up.storage_key; } } const out = await apiPost({ action: "savePengurus", data: { id: pengurusId.value, foto_url, storage_key, nama: pengurusNama.value, jabatan: pengurusJabatan.value, urutan_tampil: pengurusUrutan.value } }); if (!out.ok) return alert(out.error); resetPengurus(); await loadData(); }
     function editPengurus(p) { pengurusId.value=p.id; pengurusFotoLama.value=p.foto_url; pengurusNama.value=p.nama; pengurusJabatan.value=p.jabatan; pengurusUrutan.value=p.urutan_tampil; scrollToId("portal-section"); }
     function resetPengurus() { pengurusId.value=pengurusFotoLama.value=pengurusNama.value=pengurusJabatan.value=pengurusFotoFile.value=""; pengurusUrutan.value=1; }
-
     async function del(action, id) { if (!confirm("Yakin hapus data ini?")) return; const out = await apiPost({ action, id }); if (!out.ok) return alert(out.error); await loadData(); }
 
-    (async function init() {
-      if (!cfg.gasUrl.includes("GANTI_DENGAN_URL")) gasUrlInput.value = cfg.gasUrl;
-      applyRoleUI();
-      await loadData();
-    })();
+    (async function init() { applyRoleUI(); await loadData(); })();
   </script>
 </body>
 </html>
