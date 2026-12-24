@@ -593,7 +593,11 @@
             <td>${esc(u.email || "-")}</td>
             <td>${esc(u.no_hp || "-")}</td>
             <td>${esc(u.jabatan_diajukan)}</td>
-            <td><span class="muted">${esc(u.password_status || "Belum ada")}</span>${u.password_hash_preview ? `<div><code>${esc(u.password_hash_preview)}</code></div>` : ""}</td>
+            <td>
+              <span class="muted">${esc(u.password_status || "Belum ada")}</span>
+              ${u.password_hash_preview ? `<div><code>${esc(u.password_hash_preview)}</code></div>` : ""}
+              <button class="btn-outline" style="margin-top:4px" onclick="resetPengurusPass('${esc(u.id)}','${esc(u.nama)}')">Set PW</button>
+            </td>
             <td><span class="pill pill-${esc(u.status)}">${esc(u.status)}</span></td>
             <td>${u.token ? `<code>${esc(u.token)}</code> <button class="btn-outline" onclick="copyCode('${esc(u.token)}')">Salin</button>` : "-"}</td>
             <td style="white-space:nowrap">
@@ -603,6 +607,14 @@
           </tr>
         `).join("") || `<tr><td colspan="8" class="muted">Belum ada pendaftar pengurus.</td></tr>`;
       }
+    }
+
+    async function resetPengurusPass(id, nama) {
+      const pw = prompt(`Masukkan password baru (min. 6 karakter) untuk ${nama}:`);
+      if (!pw) return;
+      const out = await apiPost({ action: "setPengurusPassword", id, password: pw });
+      alert(out.message || out.error);
+      if (out.ok) await loadData();
     }
 
     async function registerPengurus() {
