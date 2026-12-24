@@ -232,7 +232,7 @@
             <div class="row" style="grid-template-columns:1fr">
               <input id="regNama" placeholder="Nama lengkap pengurus" />
               <input id="regEmail" type="email" autocomplete="email" placeholder="Email akun pengurus (untuk login)" />
-              <input id="regHp" placeholder="No. WhatsApp / HP" />
+              <input id="regHp" type="tel" inputmode="numeric" placeholder="No. WA (wajib diawali 08 atau 62)" />
               <input id="regJabatan" placeholder="Jabatan pengurus (mis. Seksi Keamanan)" />
               <input id="regPassword" type="password" autocomplete="new-password" placeholder="Buat password akun pengurus" />
             </div>
@@ -282,7 +282,7 @@
             <table>
               <thead>
                 <tr>
-                  <th>Nama</th><th>Email</th><th>No. HP</th><th>Jabatan</th><th>Status</th><th>Kode Akses</th><th>Keputusan</th>
+                  <th>Nama</th><th>Email</th><th>No. WA</th><th>Jabatan</th><th>Password</th><th>Status</th><th>Kode Akses</th><th>Keputusan</th>
                 </tr>
               </thead>
               <tbody id="approvalBody"></tbody>
@@ -383,6 +383,12 @@
       token: localStorage.getItem("cfg_token") || ""
     };
     let state = { user: null, data: {} };
+
+    function normalizeWa(raw) {
+      const digits = String(raw || "").replace(/\D+/g, "");
+      if (digits.startsWith("08") || digits.startsWith("62")) return digits;
+      return "";
+    }
 
     function scrollToId(id) { document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); }
     function togglePass() { loginPass.type = loginPass.type === "password" ? "text" : "password"; }
@@ -580,7 +586,11 @@
       if (isCreator) {
         approvalBody.innerHTML = (d.registrations || []).map(u => `
           <tr>
-            <td><strong>${esc(u.nama)}</strong></td><td>${esc(u.email || "-")}</td><td>${esc(u.no_hp)}</td><td>${esc(u.jabatan_diajukan)}</td>
+            <td><strong>${esc(u.nama)}</strong></td>
+            <td>${esc(u.email || "-")}</td>
+            <td>${esc(u.no_hp || "-")}</td>
+            <td>${esc(u.jabatan_diajukan)}</td>
+            <td><span class="muted">${esc(u.password_status || "Belum ada")}</span>${u.password_hash_preview ? `<div><code>${esc(u.password_hash_preview)}</code></div>` : ""}</td>
             <td><span class="pill pill-${esc(u.status)}">${esc(u.status)}</span></td>
             <td>${u.token ? `<code>${esc(u.token)}</code> <button class="btn-outline" onclick="copyCode('${esc(u.token)}')">Salin</button>` : "-"}</td>
             <td style="white-space:nowrap">
@@ -588,19 +598,22 @@
               <button class="btn-danger" onclick="reviewPengurus('${esc(u.id)}','rejected')">Tidak Setuju</button>
             </td>
           </tr>
-        `).join("") || `<tr><td colspan="7" class="muted">Belum ada pendaftar pengurus.</td></tr>`;
+        `).join("") || `<tr><td colspan="8" class="muted">Belum ada pendaftar pengurus.</td></tr>`;
       }
     }
 
     async function registerPengurus() {
       const nama = regNama.value.trim();
       const email = regEmail.value.trim();
-      const no_hp = regHp.value.trim();
+      const no_hp = normalizeWa(regHp.value);
       const jabatan_diajukan = regJabatan.value.trim();
       const password = regPassword.value;
 
-      if (!nama || !email || !no_hp || !password) {
-        return alert("Nama, email, No. HP, dan password wajib diisi.");
+      if (!nama || !email || !password) {
+        return alert("Nama, email, dan password wajib diisi.");
+      }
+      if (!no_hp) {
+        return alert("Nomor WA wajib diawali 08 atau 62.");
       }
 
       const out = await apiPost({
