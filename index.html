@@ -291,7 +291,7 @@
     }
 
     async function loginPortal() {
-      const email = loginEmail.value.trim();
+      const email = loginEmail.value.trim().toLowerCase();
       const pass = loginPass.value.trim();
       if (!pass) return alert("Masukkan password atau kode akses.");
       const payload = email ? { action: "login", email, password: pass } : { action: "login", token: pass };
@@ -417,11 +417,11 @@
 
     async function registerPengurus() {
       const nama = regNama.value.trim();
-      const email = regEmail.value.trim();
+      const email = regEmail.value.trim().toLowerCase();
       const no_hp = normalizeWa(regHp.value);
       const jabatan_diajukan = regJabatan.value.trim();
-      const password = regPassword.value;
-      const confirmPassword = regPasswordConfirm.value;
+      const password = regPassword.value.trim();
+      const confirmPassword = regPasswordConfirm.value.trim();
       if (!nama || !email || !password) return alert("Nama, email, dan password wajib diisi.");
       if (!no_hp) return alert("Nomor WA wajib diawali 08 atau 62.");
       if (password.length < 6) return alert("Password minimal 6 karakter.");
@@ -440,7 +440,7 @@
     async function resetPengurusPass(id, nama) {
       const pw = prompt(`Password baru (min. 6 karakter) untuk ${nama}:`);
       if (!pw) return;
-      const out = await apiPost({ action: "setPengurusPassword", id, password: pw });
+      const out = await apiPost({ action: "setPengurusPassword", id, password: pw.trim() });
       alert(out.message || out.error);
       if (out.ok) await loadData();
     }
