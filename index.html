@@ -38,11 +38,7 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; }
     #siteLogo {
       width: 46px;
       height: 46px;
@@ -54,12 +50,7 @@
     }
     .brand-title { font-weight: 700; font-size: 15px; letter-spacing: .3px; }
     .brand-sub { font-size: 11px; opacity: .85; }
-    nav {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     nav a, nav button {
       color: #fff;
       background: transparent;
@@ -120,9 +111,6 @@
     .muted { color: var(--muted); font-size: 14px; }
     .item { border-top: 1px solid #e2e8f0; padding: 10px 0; }
     .item:first-child { border-top: 0; padding-top: 0; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px; text-align: left; }
-    th { background: #f8fafc; color: var(--navy); }
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -143,7 +131,7 @@
       border: 1px solid var(--border);
     }
     label { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; }
-    input, select, textarea {
+    input {
       width: 100%;
       padding: 8px 10px;
       margin-top: 4px;
@@ -210,7 +198,6 @@
       </div>
     </section>
 
-    <!-- Dashboard Admin (muncul setelah login) -->
     <section id="dashboardSection" class="card">
       <div class="row-between">
         <div>
@@ -220,7 +207,6 @@
         <button type="button" class="btn" id="refreshAdminBtn">Muat Ulang Data</button>
       </div>
 
-      <!-- Panel Upload Logo Khusus Pembuat (creator) -->
       <div id="creatorLogoPanel" class="card" style="margin-top:14px;background:#f8fafc;">
         <h3>Ganti Logo Website (Khusus Admin Pembuat)</h3>
         <p class="muted" style="margin:0 0 8px;">Upload foto logo (JPG, PNG, atau WEBP, maks. 3 MB). Tidak perlu upload ulang ke GitHub.</p>
@@ -270,7 +256,6 @@
     </section>
   </main>
 
-  <!-- Modal Login -->
   <div class="modal-backdrop" id="loginModal" aria-hidden="true">
     <div class="modal">
       <div class="row-between">
@@ -283,7 +268,7 @@
         <label for="loginPassword">Password</label>
         <input type="password" id="loginPassword" required autocomplete="current-password" />
         <div style="margin-top:14px;display:flex;gap:8px;">
-          <button type="submit" class="btn btn-primary" style="flex:1;">Masuk</button>
+          <button type="submit" class="btn btn-primary" id="loginSubmitBtn" style="flex:1;">Masuk</button>
         </div>
         <div id="loginMsg"></div>
       </form>
@@ -300,7 +285,17 @@
         method: 'POST',
         body: JSON.stringify(payload)
       });
-      return res.json();
+      const rawText = await res.text();
+      let data;
+      try {
+        data = JSON.parse(rawText);
+      } catch (err) {
+        throw new Error(`Respons server bukan JSON (HTTP ${res.status}): ${rawText.slice(0, 140)}`);
+      }
+      if (!res.ok) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      return data;
     }
 
     function escapeHtml(s) {
@@ -417,29 +412,37 @@
         `Masuk sebagai ${currentUser.name} (${currentUser.role})`;
       toggleCreatorLogoPanel(currentUser);
 
-      const sum = await apiPost({ action: 'privateSummary', token: currentToken });
-      if (sum && sum.ok && sum.balances) {
-        const fmt = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
-        document.getElementById('balancesBox').innerHTML = `
-          <div>Kas RT: <strong>${fmt(sum.balances.rt)}</strong></div>
-          <div>Kas Kebersihan: <strong>${fmt(sum.balances.clean)}</strong></div>
-          <div>Kas Indomaret/Lainnya: <strong>${fmt(sum.balances.indomaret)}</strong></div>
-        `;
+      try {
+        const sum = await apiPost({ action: 'privateSummary', token: currentToken });
+        if (sum && sum.ok && sum.balances) {
+          const fmt = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+          document.getElementById('balancesBox').innerHTML = `
+            <div>Kas RT: <strong>${fmt(sum.balances.rt)}</strong></div>
+            <div>Kas Kebersihan: <strong>${fmt(sum.balances.clean)}</strong></div>
+            <div>Kas Indomaret/Lainnya: <strong>${fmt(sum.balances.indomaret)}</strong></div>
+          `;
+        }
+      } catch (err) {
+        document.getElementById('balancesBox').textContent = 'Gagal memuat saldo: ' + err.message;
       }
 
       const pendingBox = document.getElementById('pendingBox');
       if (currentUser.role === 'creator') {
-        const pend = await apiPost({ action: 'pendingList', token: currentToken });
-        if (pend && pend.ok && pend.pending && pend.pending.length) {
-          pendingBox.innerHTML = pend.pending.map(u => `
-            <div class="item">
-              <strong>${escapeHtml(u.name)}</strong> (${escapeHtml(u.email)})<br/>
-              <button type="button" class="btn btn-primary" onclick="reviewUser('${escapeHtml(u.id)}', true)">Setujui</button>
-              <button type="button" class="btn btn-danger" onclick="reviewUser('${escapeHtml(u.id)}', false)">Tolak</button>
-            </div>
-          `).join('');
-        } else {
-          pendingBox.textContent = 'Tidak ada pendaftar menunggu.';
+        try {
+          const pend = await apiPost({ action: 'pendingList', token: currentToken });
+          if (pend && pend.ok && pend.pending && pend.pending.length) {
+            pendingBox.innerHTML = pend.pending.map(u => `
+              <div class="item">
+                <strong>${escapeHtml(u.name)}</strong> (${escapeHtml(u.email)})<br/>
+                <button type="button" class="btn btn-primary" onclick="reviewUser('${escapeHtml(u.id)}', true)">Setujui</button>
+                <button type="button" class="btn btn-danger" onclick="reviewUser('${escapeHtml(u.id)}', false)">Tolak</button>
+              </div>
+            `).join('');
+          } else {
+            pendingBox.textContent = 'Tidak ada pendaftar menunggu.';
+          }
+        } catch (err) {
+          pendingBox.textContent = 'Gagal memuat pendaftar: ' + err.message;
         }
       } else {
         pendingBox.textContent = 'Hanya dapat diakses oleh role creator.';
@@ -461,6 +464,7 @@
     }
 
     document.getElementById('openLoginBtn').addEventListener('click', () => {
+      document.getElementById('loginMsg').textContent = '';
       document.getElementById('loginModal').classList.add('open');
     });
     document.getElementById('closeLoginBtn').addEventListener('click', () => {
@@ -470,26 +474,35 @@
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const msg = document.getElementById('loginMsg');
+      const btn = document.getElementById('loginSubmitBtn');
       msg.className = 'muted';
       msg.textContent = 'Memeriksa kredensial...';
+      btn.disabled = true;
 
       const email = document.getElementById('loginEmail').value.trim();
       const password = document.getElementById('loginPassword').value;
 
-      const data = await apiPost({ action: 'login', email, password });
-      if (!data.ok) {
-        msg.className = 'msg-err';
-        msg.textContent = data.error || 'Email atau password salah.';
-        return;
-      }
+      try {
+        const data = await apiPost({ action: 'login', email, password });
+        if (!data.ok) {
+          msg.className = 'msg-err';
+          msg.textContent = data.error || 'Email atau password salah.';
+          return;
+        }
 
-      currentToken = data.token;
-      currentUser = data.user;
-      document.getElementById('loginModal').classList.remove('open');
-      document.getElementById('openLoginBtn').style.display = 'none';
-      document.getElementById('logoutBtn').style.display = 'inline-block';
-      document.getElementById('dashboardSection').style.display = 'block';
-      await loadAdminData();
+        currentToken = data.token;
+        currentUser = data.user;
+        document.getElementById('loginModal').classList.remove('open');
+        document.getElementById('openLoginBtn').style.display = 'none';
+        document.getElementById('logoutBtn').style.display = 'inline-block';
+        document.getElementById('dashboardSection').style.display = 'block';
+        await loadAdminData();
+      } catch (err) {
+        msg.className = 'msg-err';
+        msg.textContent = 'Gagal login: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     document.getElementById('logoutBtn').addEventListener('click', () => {
