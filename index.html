@@ -526,8 +526,15 @@
         document.getElementById('dashboardSection').style.display = 'block';
         await loadAdminData();
       } catch (err) {
+        let getHint = 'GET gagal';
+        try {
+          const g = await apiGetHealth();
+          getHint = g && g.ok ? 'GET ok (200)' : 'GET non-ok';
+        } catch (ge) {
+          getHint = 'GET gagal: ' + ge.message;
+        }
         msg.className = 'msg-err';
-        msg.textContent = 'Gagal login: ' + err.message + ' (Periksa akses deployment Apps Script = Anyone & ekstensi/jaringan browser).';
+        msg.textContent = `Gagal login: ${err.message} [${getHint} — cek Who has access = Anyone & ekstensi/jaringan].`;
       } finally {
         btn.disabled = false;
       }
