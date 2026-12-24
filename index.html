@@ -3,73 +3,323 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RT 005 / RW 021</title>
+  <title>Website Resmi RT 005 / RW 021 - Bakti Jaya, Sukmajaya, Kota Depok</title>
   <style>
+    :root {
+      --navy: #0f294a;
+      --navy-2: #1b3f6e;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #2563eb;
+      --ok: #15803d;
+      --err: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
     header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 12px 16px;
-      background: #0f294a;
-      color: #fff;
     }
     #siteLogo {
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
       object-fit: contain;
       background: #fff;
       padding: 2px;
+      flex-shrink: 0;
     }
-    #creatorLogoPanel {
-      display: none;
-      margin: 16px;
-      padding: 14px;
-      border: 1px solid #cbd5e1;
+    .brand-title { font-weight: 700; font-size: 15px; letter-spacing: .3px; }
+    .brand-sub { font-size: 11px; opacity: .85; }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    nav a, nav button {
+      color: #fff;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 13px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    nav button.primary { background: var(--accent); border-color: var(--accent); font-weight: 600; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; }
+    .hero {
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      color: #fff;
+      border-radius: 14px;
+      padding: 32px 24px;
+      margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(255,255,255,.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .hero h1 { margin: 0 0 10px; font-size: clamp(24px, 4vw, 38px); line-height: 1.15; }
+    .hero p { margin: 0 0 18px; max-width: 680px; opacity: .92; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-block;
+      padding: 9px 14px;
       border-radius: 8px;
+      border: 1px solid var(--border);
       background: #fff;
-      color: #0f172a;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
     }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-danger { background: var(--err); color: #fff; border-color: var(--err); }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .stat-num { font-size: 28px; font-weight: 800; color: var(--navy); margin-top: 4px; }
+    h2 { margin: 28px 0 12px; font-size: 20px; color: var(--navy); }
+    h3 { margin: 0 0 10px; font-size: 16px; color: var(--navy); }
+    .muted { color: var(--muted); font-size: 14px; }
+    .item { border-top: 1px solid #e2e8f0; padding: 10px 0; }
+    .item:first-child { border-top: 0; padding-top: 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px; text-align: left; }
+    th { background: #f8fafc; color: var(--navy); }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, .6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 440px;
+      padding: 20px;
+      border: 1px solid var(--border);
+    }
+    label { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      margin-top: 4px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .msg-ok { color: var(--ok); font-size: 13px; margin-top: 8px; }
+    .msg-err { color: var(--err); font-size: 13px; margin-top: 8px; }
+    #dashboardSection, #creatorLogoPanel { display: none; }
+    .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
   </style>
 </head>
 <body>
-  <!-- Header / Navbar -->
   <header>
-    <img id="siteLogo" alt="Logo Pengurus RT 005 / RW 021" />
-    <div>
-      <strong>PENGURUS RT 005 / RW 021</strong><br />
-      <small>BAKTI JAYA · SUKMAJAYA · KOTA DEPOK</small>
+    <div class="brand">
+      <img
+        id="siteLogo"
+        alt="Logo Pengurus RT 005 / RW 021"
+        onerror="this.style.display='none';"
+      />
+      <div>
+        <div class="brand-title">PENGURUS RT 005 / RW 021</div>
+        <div class="brand-sub">BAKTI JAYA · SUKMAJAYA · KOTA DEPOK</div>
+      </div>
     </div>
+    <nav>
+      <a href="#agendaSection">Agenda</a>
+      <a href="#activitiesSection">Kegiatan</a>
+      <a href="#patrolSection">Jadwal Ronda</a>
+      <a href="#garbageSection">Jadwal Sampah</a>
+      <a href="#officersSection">Pengurus</a>
+      <button type="button" class="primary" id="openLoginBtn">Login Pengurus</button>
+      <button type="button" id="logoutBtn" style="display:none;">Keluar</button>
+    </nav>
   </header>
 
-  <!-- Panel Khusus Creator (di dalam dashboard admin Anda) -->
-  <section id="creatorLogoPanel">
-    <h3>Ganti Logo Website (Khusus Pembuat)</h3>
-    <input type="file" id="logoFileInput" accept="image/jpeg,image/png,image/webp" />
-    <button type="button" id="uploadLogoBtn">Upload &amp; Ganti Logo</button>
-    <p id="logoUploadStatus"></p>
-  </section>
+  <main class="container">
+    <section class="hero">
+      <div class="badge">WEBSITE RESMI LINGKUNGAN RT 005 / RW 021</div>
+      <h1>Rukun Warga, Lingkungan Nyaman, Informasi Terbuka.</h1>
+      <p>Selamat datang di pusat informasi warga. Temukan agenda, pengumuman, kegiatan sosial, dan jadwal pelayanan lingkungan dalam satu tempat.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#agendaSection">Lihat Agenda</a>
+        <a class="btn" href="#officersSection">Struktur Pengurus</a>
+      </div>
+    </section>
+
+    <section class="grid-3">
+      <div class="card">
+        <div class="muted">AGENDA MENDATANG</div>
+        <div class="stat-num" id="statAgenda">0</div>
+        <div class="muted">Agenda terpublikasi</div>
+      </div>
+      <div class="card">
+        <div class="muted">KEGIATAN</div>
+        <div class="stat-num" id="statActivities">0</div>
+        <div class="muted">Informasi kegiatan</div>
+      </div>
+      <div class="card">
+        <div class="muted">PENGUNJUNG WEBSITE</div>
+        <div class="stat-num" id="statVisits">0</div>
+        <div class="muted">Total kunjungan tercatat</div>
+      </div>
+    </section>
+
+    <!-- Dashboard Admin (muncul setelah login) -->
+    <section id="dashboardSection" class="card">
+      <div class="row-between">
+        <div>
+          <h2 style="margin:0;">Dashboard Pengurus</h2>
+          <div class="muted" id="sessionInfo"></div>
+        </div>
+        <button type="button" class="btn" id="refreshAdminBtn">Muat Ulang Data</button>
+      </div>
+
+      <!-- Panel Upload Logo Khusus Pembuat (creator) -->
+      <div id="creatorLogoPanel" class="card" style="margin-top:14px;background:#f8fafc;">
+        <h3>Ganti Logo Website (Khusus Admin Pembuat)</h3>
+        <p class="muted" style="margin:0 0 8px;">Upload foto logo (JPG, PNG, atau WEBP, maks. 3 MB). Tidak perlu upload ulang ke GitHub.</p>
+        <div class="row-between" style="justify-content:flex-start;">
+          <input type="file" id="logoFileInput" accept="image/jpeg,image/png,image/webp" style="max-width:340px;" />
+          <button type="button" class="btn btn-primary" id="uploadLogoBtn">Upload &amp; Ganti Logo</button>
+        </div>
+        <div id="logoUploadStatus" class="muted" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="grid-2" style="margin-top:14px;">
+        <div class="card" style="margin:0;">
+          <h3>Saldo Kas Lingkungan</h3>
+          <div id="balancesBox" class="muted">Memuat saldo...</div>
+        </div>
+        <div class="card" style="margin:0;">
+          <h3>Pendaftar Menunggu Persetujuan (Creator)</h3>
+          <div id="pendingBox" class="muted">Hanya tampil untuk role creator.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="agendaSection" class="card">
+      <h2>Agenda Warga</h2>
+      <div id="agendaList" class="muted">Memuat agenda...</div>
+    </section>
+
+    <section id="activitiesSection" class="card">
+      <h2>Kegiatan &amp; Informasi</h2>
+      <div id="activitiesList" class="muted">Memuat kegiatan...</div>
+    </section>
+
+    <div class="grid-2">
+      <section id="patrolSection" class="card">
+        <h2>Jadwal Ronda</h2>
+        <div id="patrolList" class="muted">Memuat jadwal ronda...</div>
+      </section>
+      <section id="garbageSection" class="card">
+        <h2>Jadwal Sampah</h2>
+        <div id="garbageList" class="muted">Memuat jadwal sampah...</div>
+      </section>
+    </div>
+
+    <section id="officersSection" class="card">
+      <h2>Struktur Pengurus</h2>
+      <div id="officersList" class="muted">Memuat pengurus...</div>
+    </section>
+  </main>
+
+  <!-- Modal Login -->
+  <div class="modal-backdrop" id="loginModal" aria-hidden="true">
+    <div class="modal">
+      <div class="row-between">
+        <h3 style="margin:0;">Login Pengurus RT 005</h3>
+        <button type="button" class="btn" id="closeLoginBtn">Tutup</button>
+      </div>
+      <form id="loginForm">
+        <label for="loginEmail">Email</label>
+        <input type="email" id="loginEmail" required autocomplete="username" />
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" required autocomplete="current-password" />
+        <div style="margin-top:14px;display:flex;gap:8px;">
+          <button type="submit" class="btn btn-primary" style="flex:1;">Masuk</button>
+        </div>
+        <div id="loginMsg"></div>
+      </form>
+    </div>
+  </div>
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbwYdahdFcUeFlruIlW0idRgUfgj7jMemNXbKafv6xZXN9hc_1uwDv2z75Ka2v4rAri__w/exec';
-    let currentToken = ''; // Isi variabel ini saat login sukses
+    let currentToken = '';
+    let currentUser = null;
+
+    async function apiPost(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"]/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'
+      }[c]));
+    }
 
     function setSiteLogo(url) {
       const img = document.getElementById('siteLogo');
-      if (!img || !url) return;
-      const sep = url.includes('?') ? '&' : '?';
-      img.src = url + sep + 't=' + Date.now();
-    }
-
-    async function loadPublicSiteData() {
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'publicData' })
-      });
-      const data = await res.json();
-      if (data.ok && data.logoUrl) {
-        setSiteLogo(data.logoUrl);
+      if (!img) return;
+      if (!url) {
+        img.removeAttribute('src');
+        img.style.display = 'none';
+        return;
       }
+      const sep = url.includes('?') ? '&' : '?';
+      img.style.display = 'inline-block';
+      img.src = url + sep + 't=' + Date.now();
     }
 
     function toggleCreatorLogoPanel(user) {
@@ -77,6 +327,129 @@
       if (!panel) return;
       panel.style.display = (user && user.role === 'creator') ? 'block' : 'none';
     }
+
+    function renderList(elId, items, formatter, emptyText) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      if (!items || !items.length) {
+        el.innerHTML = `<div class="muted">${escapeHtml(emptyText)}</div>`;
+        return;
+      }
+      el.innerHTML = items.map(formatter).join('');
+    }
+
+    async function loadPublicSite() {
+      try {
+        const [pub, stats] = await Promise.all([
+          apiPost({ action: 'publicData' }),
+          apiPost({ action: 'publicStats' })
+        ]);
+
+        if (pub && pub.ok) {
+          if (pub.logoUrl) setSiteLogo(pub.logoUrl);
+
+          const agendas = pub.agendas || [];
+          const activities = pub.activities || [];
+          document.getElementById('statAgenda').textContent = agendas.length;
+          document.getElementById('statActivities').textContent = activities.length;
+
+          renderList('agendaList', agendas, x => `
+            <div class="item">
+              <strong>${escapeHtml(x.title)}</strong>
+              <div class="muted">${escapeHtml(x.date || '')} ${escapeHtml(x.time || '')} · ${escapeHtml(x.location || '')}</div>
+              <div>${escapeHtml(x.description || '')}</div>
+            </div>
+          `, 'Belum ada agenda terpublikasi.');
+
+          renderList('activitiesList', activities, x => `
+            <div class="item">
+              <strong>${escapeHtml(x.title)}</strong>
+              <div class="muted">${escapeHtml(x.date || '')} · ${escapeHtml(x.type || 'Kegiatan')}</div>
+              <div>${escapeHtml(x.description || '')}</div>
+            </div>
+          `, 'Belum ada kegiatan terpublikasi.');
+
+          renderList('patrolList', pub.patrols || [], x => `
+            <div class="item">
+              <strong>${escapeHtml(x.day || '')} — ${escapeHtml(x.time || '')}</strong>
+              <div class="muted">Petugas: ${escapeHtml(x.officers || '-')}</div>
+            </div>
+          `, 'Belum ada jadwal ronda.');
+
+          renderList('garbageList', pub.garbage || [], x => `
+            <div class="item">
+              <strong>${escapeHtml(x.day || '')} — ${escapeHtml(x.time || '')}</strong>
+              <div class="muted">Lokasi: ${escapeHtml(x.location || '-')}</div>
+            </div>
+          `, 'Belum ada jadwal sampah.');
+
+          renderList('officersList', pub.officers || [], x => `
+            <div class="item">
+              <strong>${escapeHtml(x.name || '')}</strong> — <span class="muted">${escapeHtml(x.position || '')}</span>
+              <div>${escapeHtml(x.bio || '')}</div>
+            </div>
+          `, 'Belum ada data pengurus.');
+        }
+
+        if (stats && stats.ok) {
+          document.getElementById('statVisits').textContent = stats.total ?? 0;
+        }
+      } catch (e) {
+        console.error('Gagal memuat data publik:', e);
+      }
+    }
+
+    async function recordVisitOnce() {
+      try {
+        const key = 'rt005_vid';
+        let vid = localStorage.getItem(key);
+        if (!vid) {
+          vid = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
+          localStorage.setItem(key, vid);
+        }
+        await apiPost({ action: 'visit', visitorId: vid });
+      } catch (e) {}
+    }
+
+    async function loadAdminData() {
+      if (!currentToken) return;
+      document.getElementById('sessionInfo').textContent =
+        `Masuk sebagai ${currentUser.name} (${currentUser.role})`;
+      toggleCreatorLogoPanel(currentUser);
+
+      const sum = await apiPost({ action: 'privateSummary', token: currentToken });
+      if (sum && sum.ok && sum.balances) {
+        const fmt = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+        document.getElementById('balancesBox').innerHTML = `
+          <div>Kas RT: <strong>${fmt(sum.balances.rt)}</strong></div>
+          <div>Kas Kebersihan: <strong>${fmt(sum.balances.clean)}</strong></div>
+          <div>Kas Indomaret/Lainnya: <strong>${fmt(sum.balances.indomaret)}</strong></div>
+        `;
+      }
+
+      const pendingBox = document.getElementById('pendingBox');
+      if (currentUser.role === 'creator') {
+        const pend = await apiPost({ action: 'pendingList', token: currentToken });
+        if (pend && pend.ok && pend.pending && pend.pending.length) {
+          pendingBox.innerHTML = pend.pending.map(u => `
+            <div class="item">
+              <strong>${escapeHtml(u.name)}</strong> (${escapeHtml(u.email)})<br/>
+              <button type="button" class="btn btn-primary" onclick="reviewUser('${escapeHtml(u.id)}', true)">Setujui</button>
+              <button type="button" class="btn btn-danger" onclick="reviewUser('${escapeHtml(u.id)}', false)">Tolak</button>
+            </div>
+          `).join('');
+        } else {
+          pendingBox.textContent = 'Tidak ada pendaftar menunggu.';
+        }
+      } else {
+        pendingBox.textContent = 'Hanya dapat diakses oleh role creator.';
+      }
+    }
+
+    window.reviewUser = async function(id, approve) {
+      const res = await apiPost({ action: 'reviewRegistration', token: currentToken, id, approve });
+      if (res.ok) loadAdminData();
+    };
 
     function readFileAsBase64(file) {
       return new Promise((resolve, reject) => {
@@ -87,45 +460,91 @@
       });
     }
 
-    document.getElementById('uploadLogoBtn')?.addEventListener('click', async () => {
+    document.getElementById('openLoginBtn').addEventListener('click', () => {
+      document.getElementById('loginModal').classList.add('open');
+    });
+    document.getElementById('closeLoginBtn').addEventListener('click', () => {
+      document.getElementById('loginModal').classList.remove('open');
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('loginMsg');
+      msg.className = 'muted';
+      msg.textContent = 'Memeriksa kredensial...';
+
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      const data = await apiPost({ action: 'login', email, password });
+      if (!data.ok) {
+        msg.className = 'msg-err';
+        msg.textContent = data.error || 'Email atau password salah.';
+        return;
+      }
+
+      currentToken = data.token;
+      currentUser = data.user;
+      document.getElementById('loginModal').classList.remove('open');
+      document.getElementById('openLoginBtn').style.display = 'none';
+      document.getElementById('logoutBtn').style.display = 'inline-block';
+      document.getElementById('dashboardSection').style.display = 'block';
+      await loadAdminData();
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      currentToken = '';
+      currentUser = null;
+      toggleCreatorLogoPanel(null);
+      document.getElementById('dashboardSection').style.display = 'none';
+      document.getElementById('logoutBtn').style.display = 'none';
+      document.getElementById('openLoginBtn').style.display = 'inline-block';
+    });
+
+    document.getElementById('refreshAdminBtn').addEventListener('click', loadAdminData);
+
+    document.getElementById('uploadLogoBtn').addEventListener('click', async () => {
       const input = document.getElementById('logoFileInput');
       const status = document.getElementById('logoUploadStatus');
-      const file = input?.files?.[0];
+      const file = input.files && input.files[0];
 
       if (!file) {
-        status.textContent = 'Pilih file logo (JPG/PNG/WEBP) terlebih dahulu.';
+        status.className = 'msg-err';
+        status.textContent = 'Pilih file foto logo terlebih dahulu.';
         return;
       }
       if (file.size > 3 * 1024 * 1024) {
+        status.className = 'msg-err';
         status.textContent = 'Ukuran file maksimal 3 MB.';
         return;
       }
 
-      status.textContent = 'Mengunggah logo ke server...';
+      status.className = 'muted';
+      status.textContent = 'Mengunggah logo...';
+
       try {
         const photoBase64 = await readFileAsBase64(file);
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'uploadLogo',
-            token: currentToken,
-            photoBase64,
-            photoType: file.type,
-            photoName: file.name
-          })
+        const data = await apiPost({
+          action: 'uploadLogo',
+          token: currentToken,
+          photoBase64,
+          photoType: file.type,
+          photoName: file.name
         });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || 'Gagal mengganti logo.');
+        if (!data.ok) throw new Error(data.error || 'Gagal mengunggah logo.');
 
         setSiteLogo(data.logoUrl);
         input.value = '';
-        status.textContent = 'Logo berhasil diganti dan langsung aktif di website.';
+        status.className = 'msg-ok';
+        status.textContent = 'Logo berhasil diperbarui dan langsung tampil di website.';
       } catch (err) {
-        status.textContent = 'Gagal: ' + err.message;
+        status.className = 'msg-err';
+        status.textContent = 'Error: ' + err.message;
       }
     });
 
-    loadPublicSiteData();
+    recordVisitOnce();
+    loadPublicSite();
   </script>
 </body>
 </html>
