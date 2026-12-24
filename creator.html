@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Creator — Persetujuan Pengurus</title>
+  <style>
+    :root { --bg:#0b1120; --card:#fff; --ink:#0f172a; --muted:#64748b; --pri:#0f766e; --line:#e2e8f0; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: var(--ink); }
+    .hidden { display: none !important; }
+    .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: linear-gradient(135deg, #0b1120 0%, #134e4a 100%); }
+    .login-card { width: 100%; max-width: 420px; background: #fff; border-radius: 16px; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .input-row { display: flex; gap: 8px; }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
+    header { background: var(--bg); color: #fff; padding: 16px 24px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge { background: var(--pri); color: #fff; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+    main { max-width: 1160px; margin: 24px auto; padding: 0 18px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+    .kpi .label { font-size: 13px; color: var(--muted); }
+    .kpi .val { font-size: 28px; font-weight: 800; margin-top: 4px; color: var(--pri); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-bottom: 14px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, a.btn-ghost { border: none; border-radius: 10px; padding: 9px 14px; font-weight: 600; cursor: pointer; font-size: 13px; text-decoration: none; }
+    .btn-pri { background: var(--pri); color: #fff; }
+    .btn-ok { background: #059669; color: #fff; }
+    .btn-bad { background: #dc2626; color: #fff; }
+    .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+    .btn-ghost { background: rgba(255,255,255,.12); color: #fff; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-size: 14px; }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .pill-pending { background: #fef3c7; color: #92400e; }
+    .pill-approved { background: #d1fae5; color: #065f46; }
+    .pill-rejected { background: #fee2e2; color: #991b1b; }
+    .muted { color: var(--muted); font-size: 13px; }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 6px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.55); display: grid; place-items: center; padding: 16px; z-index: 50; }
+    .modal { width: 100%; max-width: 520px; background: #fff; border-radius: 16px; padding: 22px; }
+  </style>
+</head>
+<body>
+  <section id="loginView" class="login-wrap">
+    <div class="login-card">
+      <span class="badge">CREATOR ACCESS</span>
+      <h1 style="margin:10px 0 6px;font-size:22px">Login Dashboard Creator</h1>
+      <p class="muted">Masuk untuk meninjau, menyetujui, atau menolak pendaftaran pengurus.</p>
+      <div class="field">
+        <label for="loginToken">Kode Master Creator</label>
+        <div class="input-row">
+          <input id="loginToken" type="password" placeholder="Contoh: CREATOR-123" />
+          <button type="button" class="btn-outline" onclick="toggleSecret()">Lihat</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="loginGasUrl">URL Web App Google Apps Script (kosongkan untuk mode demo)</label>
+        <input id="loginGasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <button type="button" class="btn-pri" style="width:100%" onclick="loginCreator()">Masuk sebagai Creator</button>
+      <p id="loginMsg" class="muted" style="color:#dc2626;margin-top:10px"></p>
+    </div>
+  </section>
+
+  <section id="dashView" class="hidden">
+    <header>
+      <div class="brand">
+        <h2 style="margin:0;font-size:18px">Dashboard Creator</h2>
+        <span class="badge" id="modeBadge">LIVE GAS</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <a class="btn-ghost" href="./index.html">Portal Utama</a>
+        <button class="btn-ghost" onclick="fetchRegistrations()">Refresh</button>
+        <button class="btn-ghost" onclick="exportCsv()">Export CSV</button>
+        <button class="btn-ghost" onclick="changeGasUrl()">Ubah URL GAS</button>
+        <button class="btn-ghost" onclick="logoutCreator()">Keluar</button>
+      </div>
+    </header>
+    <main>
+      <div class="kpis">
+        <div class="kpi"><div class="label">Total Pendaftar</div><div class="val" id="kpiTotal">0</div></div>
+        <div class="kpi"><div class="label">Menunggu Persetujuan</div><div class="val" id="kpiPending" style="color:#b45309">0</div></div>
+        <div class="kpi"><div class="label">Disetujui</div><div class="val" id="kpiApproved" style="color:#059669">0</div></div>
+        <div class="kpi"><div class="label">Ditolak</div><div class="val" id="kpiRejected" style="color:#dc2626">0</div></div>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <div class="filters">
+            <select id="statusFilter" onchange="renderTable()" style="width:170px">
+              <option value="all">Semua Status</option>
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+            </select>
+            <input id="searchInput" oninput="renderTable()" placeholder="Cari nama, no. HP, jabatan..." style="width:240px" />
+          </div>
+          <div class="muted" id="statusInfo">Memuat data...</div>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>Nama</th><th>No. HP</th><th>Jabatan Diajukan</th><th>Status</th><th>Kode Akses</th><th>Aksi</th></tr></thead>
+            <tbody id="regBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <div id="detailModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <h3 style="margin-top:0">Detail Pendaftar Pengurus</h3>
+      <div id="detailContent" style="line-height:1.6"></div>
+      <div id="detailActions" style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "creator_portal_cfg_v1";
+    const DEMO_KEY = "creator_portal_demo_regs_v1";
+    let cfg = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    let registrations = [];
+
+    function saveCfg() { localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); }
+    function toggleSecret() { const el = document.getElementById("loginToken"); el.type = el.type === "password" ? "text" : "password"; }
+    function ensureDemoData() {
+      const existing = localStorage.getItem(DEMO_KEY);
+      if (existing) return JSON.parse(existing);
+      const seed = [
+        { id: "REG-001", nama: "Budi Santoso", no_hp: "081234567890", jabatan_diajukan: "Seksi Keamanan", alasan: "Koordinator ronda blok B", status: "pending", token: "" },
+        { id: "REG-002", nama: "Siti Rahma", no_hp: "085678901234", jabatan_diajukan: "Bendahara", alasan: "Terbiasa rekap kas RT", status: "pending", token: "" }
+      ];
+      localStorage.setItem(DEMO_KEY, JSON.stringify(seed));
+      return seed;
+    }
+    async function apiPost(payload) {
+      const res = await fetch(cfg.gasUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ...payload, token: cfg.token }) });
+      return res.json();
+    }
+    async function loginCreator() {
+      const token = document.getElementById("loginToken").value.trim();
+      const gasUrl = document.getElementById("loginGasUrl").value.trim();
+      const msg = document.getElementById("loginMsg");
+      msg.textContent = "";
+      if (!token) { msg.textContent = "Kode Master Creator wajib diisi."; return; }
+      cfg = { token, gasUrl }; saveCfg();
+      if (gasUrl) {
+        try {
+          const out = await apiPost({ action: "login" });
+          if (!out.ok || out.user?.role !== "creator") { msg.textContent = out.error || "Akun ini bukan Creator."; return; }
+        } catch (err) { msg.textContent = "Gagal menghubungi GAS: " + err.message; return; }
+      } else if (token !== "CREATOR-123") { msg.textContent = "Mode demo memakai kode CREATOR-123."; return; }
+      showDashboard(); await fetchRegistrations();
+    }
+    function logoutCreator() { cfg.token = ""; saveCfg(); dashView.classList.add("hidden"); loginView.classList.remove("hidden"); }
+    function changeGasUrl() { const next = prompt("URL Web App GAS (kosongkan untuk demo):", cfg.gasUrl || ""); if (next === null) return; cfg.gasUrl = next.trim(); saveCfg(); fetchRegistrations(); }
+    function showDashboard() { loginView.classList.add("hidden"); dashView.classList.remove("hidden"); modeBadge.textContent = cfg.gasUrl ? "LIVE GAS" : "DEMO LOCAL"; }
+    async function fetchRegistrations() {
+      statusInfo.textContent = "Memuat data...";
+      modeBadge.textContent = cfg.gasUrl ? "LIVE GAS" : "DEMO LOCAL";
+      if (!cfg.gasUrl) { registrations = ensureDemoData(); updateKpis(); renderTable(); statusInfo.textContent = "Mode Demo"; return; }
+      try {
+        const sep = cfg.gasUrl.includes("?") ? "&" : "?";
+        const res = await fetch(`${cfg.gasUrl}${sep}token=${encodeURIComponent(cfg.token)}`);
+        const out = await res.json();
+        if (!out.ok) { statusInfo.textContent = out.error || "Gagal memuat data."; return; }
+        registrations = out.registrations || [];
+        updateKpis(); renderTable();
+        statusInfo.textContent = `Terakhir diperbarui: ${new Date().toLocaleTimeString("id-ID")}`;
+      } catch (err) { statusInfo.textContent = "Error: " + err.message; }
+    }
+    function updateKpis() {
+      kpiTotal.textContent = registrations.length;
+      kpiPending.textContent = registrations.filter(r => r.status === "pending").length;
+      kpiApproved.textContent = registrations.filter(r => r.status === "approved").length;
+      kpiRejected.textContent = registrations.filter(r => r.status === "rejected").length;
+    }
+    function renderTable() {
+      const status = statusFilter.value, q = searchInput.value.trim().toLowerCase();
+      const rows = registrations.filter(r => (status === "all" || r.status === status) && (!q || `${r.nama} ${r.no_hp} ${r.jabatan_diajukan} ${r.alasan || ""}`.toLowerCase().includes(q)));
+      if (!rows.length) { regBody.innerHTML = `<tr><td colspan="6" class="muted" style="text-align:center">Tidak ada data pendaftar.</td></tr>`; return; }
+      regBody.innerHTML = rows.map(r => `
+        <tr>
+          <td><strong>${escapeHtml(r.nama)}</strong><div class="muted">${escapeHtml(r.id)}</div></td>
+          <td>${escapeHtml(r.no_hp)}</td><td>${escapeHtml(r.jabatan_diajukan)}</td>
+          <td><span class="pill pill-${r.status}">${escapeHtml(r.status)}</span></td>
+          <td>${r.token ? `<code>${escapeHtml(r.token)}</code> <button class="btn-outline" onclick="copyToken('${escapeHtml(r.token)}')">Salin</button>` : `<span class="muted">-</span>`}</td>
+          <td style="white-space:nowrap">
+            <button class="btn-outline" onclick="openDetail('${escapeHtml(r.id)}')">Detail</button>
+            <button class="btn-ok" onclick="review('${escapeHtml(r.id)}','approved')">Setujui</button>
+            <button class="btn-bad" onclick="review('${escapeHtml(r.id)}','rejected')">Tolak</button>
+          </td>
+        </tr>`).join("");
+    }
+    function openDetail(id) {
+      const r = registrations.find(x => String(x.id) === String(id)); if (!r) return;
+      detailContent.innerHTML = `<p><strong>ID:</strong> ${escapeHtml(r.id)}</p><p><strong>Nama:</strong> ${escapeHtml(r.nama)}</p><p><strong>No. HP:</strong> ${escapeHtml(r.no_hp)}</p><p><strong>Jabatan:</strong> ${escapeHtml(r.jabatan_diajukan)}</p><p><strong>Alasan:</strong> ${escapeHtml(r.alasan || "-")}</p><p><strong>Status:</strong> ${escapeHtml(r.status)}</p><p><strong>Kode Akses:</strong> ${r.token ? `<code>${escapeHtml(r.token)}</code>` : "-"}</p>`;
+      detailActions.innerHTML = `<button class="btn-outline" onclick="closeModal()">Tutup</button><button class="btn-ok" onclick="review('${escapeHtml(r.id)}','approved');closeModal()">Setujui</button><button class="btn-bad" onclick="review('${escapeHtml(r.id)}','rejected');closeModal()">Tolak</button>`;
+      detailModal.classList.remove("hidden");
+    }
+    function closeModal() { detailModal.classList.add("hidden"); }
+    async function review(id, decision) {
+      if (!confirm(`Yakin ingin ${decision === "approved" ? "menyetujui" : "menolak"} ${id}?`)) return;
+      if (!cfg.gasUrl) {
+        const list = ensureDemoData(), item = list.find(x => x.id === id); if (!item) return;
+        item.status = decision;
+        item.token = decision === "approved" ? (item.token || ("PGR-" + Math.random().toString(36).substring(2, 8).toUpperCase())) : "";
+        localStorage.setItem(DEMO_KEY, JSON.stringify(list));
+        if (item.token) alert(`Disetujui! Kode akses pengurus: ${item.token}`);
+        await fetchRegistrations(); return;
+      }
+      const out = await apiPost({ action: "reviewPengurus", id, decision });
+      if (!out.ok) return alert(out.error || "Gagal memproses.");
+      if (out.token) alert(`Disetujui! Kode akses pengurus: ${out.token}`);
+      await fetchRegistrations();
+    }
+    function copyToken(token) { navigator.clipboard?.writeText(token); alert("Kode disalin: " + token); }
+    function exportCsv() {
+      const headers = ["id", "nama", "no_hp", "jabatan_diajukan", "status", "token"];
+      const lines = [headers.join(","), ...registrations.map(r => headers.map(h => `"${String(r[h] || "").replace(/"/g, '""')}"`).join(","))];
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" }));
+      a.download = "pendaftar-pengurus.csv"; a.click();
+    }
+    function escapeHtml(s) { return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+    (function init() { if (cfg.gasUrl) loginGasUrl.value = cfg.gasUrl; if (cfg.token) { loginToken.value = cfg.token; showDashboard(); fetchRegistrations(); } })();
+  </script>
+</body>
+</html>
