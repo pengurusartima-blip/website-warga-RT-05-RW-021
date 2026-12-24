@@ -603,6 +603,7 @@
             <td style="white-space:nowrap">
               <button class="btn-ok" onclick="reviewPengurus('${esc(u.id)}','approved')">Setujui</button>
               <button class="btn-danger" onclick="reviewPengurus('${esc(u.id)}','rejected')">Tidak Setuju</button>
+              <button class="btn-outline" onclick="del('deleteRegistration','${esc(u.id)}')">Hapus</button>
             </td>
           </tr>
         `).join("") || `<tr><td colspan="8" class="muted">Belum ada pendaftar pengurus.</td></tr>`;
