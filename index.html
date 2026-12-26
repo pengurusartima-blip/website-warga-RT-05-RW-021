@@ -126,7 +126,7 @@
       <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:14px">
         <div>
           <h2 style="margin:0;font-size:20px">Login Pengurus</h2>
-          <p class="muted" style="margin:2px 0 0">Warga tidak perlu login. Masuk menggunakan email dan password pengurus.</p>
+          <p class="muted" style="margin:2px 0 0">Warga tidak perlu login. Masuk menggunakan email pengurus/creator dan password.</p>
         </div>
         <span class="badge" id="roleBadge">MODE WARGA</span>
       </div>
@@ -137,7 +137,7 @@
         <div class="card" style="margin:0;max-width:480px">
           <form onsubmit="event.preventDefault(); loginPortal();">
             <div class="row" style="grid-template-columns:1fr">
-              <input id="loginEmail" type="email" autocomplete="username" placeholder="Email Pengurus" required />
+              <input id="loginEmail" type="email" autocomplete="username" placeholder="Email Pengurus / Creator" required />
               <input id="loginPass" type="password" autocomplete="current-password" placeholder="Password" required />
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -337,8 +337,9 @@
     }
 
     function applyRoleUI() {
+      const role = state.user?.role || "";
       const isStaff = Boolean(state.user);
-      roleBadge.textContent = isStaff ? "MODE PENGURUS" : "MODE WARGA";
+      roleBadge.textContent = isStaff ? `MODE ${role.toUpperCase() || "PENGURUS"}` : "MODE WARGA";
       guestPortal.classList.toggle("hidden", isStaff);
       authPortal.classList.toggle("hidden", !isStaff);
       if (state.user) {
