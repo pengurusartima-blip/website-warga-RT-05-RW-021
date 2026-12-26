@@ -6,7 +6,7 @@
   <title>Portal Warga RT 05 RW 021</title>
   <style>
     :root { --bg:#f1f5f9; --card:#fff; --ink:#0f172a; --muted:#64748b; --pri:#0f766e; --pri-dark:#115e59; --danger:#dc2626; --ok:#059669; --line:#e2e8f0; }
-    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    *, *::before, *::after { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
     body { margin:0; background:var(--bg); color:var(--ink); line-height:1.5; }
     .hidden { display:none !important; }
     header { background:linear-gradient(135deg,#0b1120 0%,#0f766e 100%); color:#fff; padding:20px 18px; }
@@ -51,6 +51,8 @@
     .kpi .num { font-size:24px; font-weight:800; color:var(--pri); }
     .divider { border-top:2px dashed var(--line); margin:36px 0 20px; }
     .portal-box { border:2px solid var(--pri); background:#fff; border-radius:16px; padding:20px; }
+    .notice { padding:10px 14px; border-radius:10px; margin-bottom:14px; font-size:14px; border:1px solid #99f6e4; background:#f0fdfa; color:#115e59; }
+    .notice.err { border-color:#fecaca; background:#fef2f2; color:#991b1b; }
   </style>
 </head>
 <body>
@@ -133,6 +135,8 @@
         <span class="badge" id="roleBadge">MODE WARGA</span>
       </div>
 
+      <div id="portalNotice" class="notice hidden"></div>
+
       <div id="guestPortal">
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
           <div class="card" style="margin:0">
@@ -140,13 +144,13 @@
             <form onsubmit="event.preventDefault(); registerPengurus();">
               <div class="row" style="grid-template-columns:1fr">
                 <input id="regNama" placeholder="Nama lengkap pengurus" required />
-                <input id="regEmail" type="email" autocomplete="email" placeholder="Email akun pengurus (untuk login)" required />
+                <input id="regEmail" type="email" autocomplete="email" placeholder="Email akun pengurus (untuk login &amp; notifikasi)" required />
                 <input id="regHp" type="tel" inputmode="numeric" placeholder="No. WA (wajib diawali 08 atau 62)" required />
                 <input id="regJabatan" placeholder="Jabatan pengurus (mis. Seksi Keamanan)" />
                 <input id="regPassword" type="password" autocomplete="new-password" placeholder="Buat password (min. 6 karakter)" required />
                 <input id="regPasswordConfirm" type="password" autocomplete="new-password" placeholder="Ulangi password" required />
               </div>
-              <button type="submit" class="btn">Daftar Akun Pengurus</button>
+              <button type="submit" class="btn" id="btnRegister">Daftar Akun Pengurus</button>
             </form>
           </div>
 
@@ -158,7 +162,7 @@
                 <input id="loginPass" type="password" autocomplete="current-password" placeholder="Password akun (atau Kode PGR-...)" />
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <button type="submit" class="btn">Masuk</button>
+                <button type="submit" class="btn" id="btnLogin">Masuk</button>
                 <button type="button" class="btn-outline" onclick="togglePass()">Lihat Password</button>
               </div>
             </form>
@@ -275,39 +279,63 @@
 
     function normalizeWa(raw) {
       const digits = String(raw || "").replace(/\D+/g, "");
-      return (digits.startsWith("08") || digits.startsWith("62")) ? digits : "";
+      if (!digits) return "";
+      if (digits.startsWith("08") || digits.startsWith("62")) return digits;
+      return "";
     }
     function scrollToId(id) { document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); }
     function togglePass() { loginPass.type = loginPass.type === "password" ? "text" : "password"; }
     function esc(s) { return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
 
+    function setNotice(msg, isErr = false) {
+      portalNotice.textContent = msg;
+      portalNotice.classList.toggle("err", Boolean(isErr));
+      portalNotice.classList.toggle("hidden", !msg);
+    }
+
+    async function safeJsonFetch(url, options) {
+      const res = await fetch(url, options);
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (_) {
+        return { ok: false, error: "Respons server tidak valid. Pastikan Web App Apps Script sudah di-deploy ulang." };
+      }
+    }
+
     async function apiPost(payload) {
-      const res = await fetch(GAS_URL, {
+      return safeJsonFetch(GAS_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ ...payload, token: cfg.token })
       });
-      return res.json();
     }
 
     async function loginPortal() {
       const email = loginEmail.value.trim().toLowerCase();
       const pass = loginPass.value.trim();
-      if (!pass) return alert("Masukkan password atau kode akses.");
-      const payload = email ? { action: "login", email, password: pass } : { action: "login", token: pass };
-      const res = await fetch(GAS_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      const out = await res.json();
-      if (!out.ok) return alert(out.error || "Login gagal.");
-      cfg.token = out.token || pass;
-      localStorage.setItem("cfg_token", cfg.token);
-      loginEmail.value = loginPass.value = "";
-      state.user = out.user;
-      applyRoleUI();
-      await loadData();
+      if (!pass) return setNotice("Masukkan password atau kode akses.", true);
+
+      btnLogin.disabled = true;
+      try {
+        const payload = email ? { action: "login", email, password: pass } : { action: "login", token: pass };
+        const out = await safeJsonFetch(GAS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        if (!out.ok) return setNotice(out.error || "Login gagal.", true);
+
+        cfg.token = out.token || pass;
+        localStorage.setItem("cfg_token", cfg.token);
+        loginEmail.value = loginPass.value = "";
+        state.user = out.user;
+        setNotice(`Berhasil masuk sebagai ${out.user?.name || "Pengurus"}.`, false);
+        applyRoleUI();
+        await loadData();
+      } finally {
+        btnLogin.disabled = false;
+      }
     }
 
     async function logoutPortal() {
@@ -316,8 +344,15 @@
       localStorage.removeItem("cfg_token");
       state.user = null;
       applyRoleUI();
+      setNotice("Anda telah keluar dari portal.", false);
       if (oldToken) {
-        try { await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "logout", token: oldToken }) }); } catch (_) {}
+        try {
+          await safeJsonFetch(GAS_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "logout", token: oldToken })
+          });
+        } catch (_) {}
       }
       await loadData();
     }
@@ -340,9 +375,8 @@
     async function loadData() {
       const sep = GAS_URL.includes("?") ? "&" : "?";
       const tokenParam = cfg.token ? `token=${encodeURIComponent(cfg.token)}` : "";
-      const res = await fetch(`${GAS_URL}${sep}${tokenParam}`);
-      const out = await res.json();
-      if (!out.ok) return alert(out.error || "Gagal memuat data.");
+      const out = await safeJsonFetch(`${GAS_URL}${sep}${tokenParam}`);
+      if (!out.ok) return setNotice(out.error || "Gagal memuat data.", true);
       if (out.siteLogoUrl) { siteLogo.src = out.siteLogoUrl; siteLogo.classList.remove("hidden"); }
       if (cfg.token && !out.user) { cfg.token = ""; localStorage.removeItem("cfg_token"); }
       state.user = out.user || null;
@@ -419,21 +453,40 @@
       const nama = regNama.value.trim();
       const email = regEmail.value.trim().toLowerCase();
       const no_hp = normalizeWa(regHp.value);
-      const jabatan_diajukan = regJabatan.value.trim();
+      const jabatan_diajukan = regJabatan.value.trim() || "Pengurus";
       const password = regPassword.value.trim();
       const confirmPassword = regPasswordConfirm.value.trim();
-      if (!nama || !email || !password) return alert("Nama, email, dan password wajib diisi.");
-      if (!no_hp) return alert("Nomor WA wajib diawali 08 atau 62.");
-      if (password.length < 6) return alert("Password minimal 6 karakter.");
-      if (password !== confirmPassword) return alert("Konfirmasi password tidak sama.");
-      const out = await apiPost({ action: "registerPengurus", data: { nama, email, no_hp, jabatan_diajukan, password, confirmPassword } });
-      alert(out.message || out.error);
-      if (out.ok) regNama.value = regEmail.value = regHp.value = regJabatan.value = regPassword.value = regPasswordConfirm.value = "";
+      if (!nama || !email || !password) return setNotice("Nama, email, dan password wajib diisi.", true);
+      if (!no_hp) return setNotice("Nomor WA wajib diawali 08 atau 62.", true);
+      if (password.length < 6) return setNotice("Password minimal 6 karakter.", true);
+      if (password !== confirmPassword) return setNotice("Konfirmasi password tidak sama.", true);
+
+      btnRegister.disabled = true;
+      try {
+        const out = await apiPost({
+          action: "registerPengurus",
+          data: { nama, email, no_hp, wa: no_hp, jabatan_diajukan, password, confirmPassword }
+        });
+        if (!out.ok) return setNotice(out.error || "Pendaftaran gagal.", true);
+        regNama.value = regEmail.value = regHp.value = regJabatan.value = regPassword.value = regPasswordConfirm.value = "";
+        loginEmail.value = email;
+        setNotice(out.message || "Pendaftaran tersimpan. Setelah disetujui Creator, Anda bisa langsung login dengan email & password ini.", false);
+      } finally {
+        btnRegister.disabled = false;
+      }
     }
 
     async function reviewPengurus(id, decision) {
       const out = await apiPost({ action: "reviewPengurus", id, decision });
-      if (!out.ok) return alert(out.error);
+      if (!out.ok) return setNotice(out.error || "Gagal memproses persetujuan.", true);
+      if (decision === "approved") {
+        const mailInfo = out.emailSent
+          ? "Email notifikasi sudah terkirim ke pengurus."
+          : `Status disetujui, namun email belum terkirim${out.emailError ? ": " + out.emailError : "."}`;
+        setNotice(`Akun disetujui (Token: ${out.token || "-"}). ${mailInfo}`, !out.emailSent);
+      } else {
+        setNotice("Pendaftaran pengurus ditolak.", false);
+      }
       await loadData();
     }
 
@@ -441,30 +494,30 @@
       const pw = prompt(`Password baru (min. 6 karakter) untuk ${nama}:`);
       if (!pw) return;
       const out = await apiPost({ action: "setPengurusPassword", id, password: pw.trim() });
-      alert(out.message || out.error);
+      setNotice(out.message || out.error || "Selesai.", !out.ok);
       if (out.ok) await loadData();
     }
 
     async function createPost() {
       const photos = postUrls.value.split(",").map(s => s.trim()).filter(Boolean).map((foto_url, urutan) => ({ foto_url, storage_key: "", urutan }));
       const out = await apiPost({ action: "createPost", data: { tipe: postTipe.value, judul: postJudul.value, waktu_kegiatan: postWaktu.value, deskripsi: postDeskripsi.value, photos } });
-      if (!out.ok) return alert(out.error);
+      if (!out.ok) return setNotice(out.error, true);
       postJudul.value = postDeskripsi.value = postUrls.value = "";
       await loadData();
     }
-    async function saveRonda() { const out = await apiPost({ action: "saveRonda", data: { id: rondaId.value, tanggal: rondaTanggal.value, shift_waktu: rondaShift.value, pos_lokasi: rondaPos.value, petugas: rondaPetugas.value, catatan: rondaCatatan.value } }); if (!out.ok) return alert(out.error); resetRonda(); await loadData(); }
+    async function saveRonda() { const out = await apiPost({ action: "saveRonda", data: { id: rondaId.value, tanggal: rondaTanggal.value, shift_waktu: rondaShift.value, pos_lokasi: rondaPos.value, petugas: rondaPetugas.value, catatan: rondaCatatan.value } }); if (!out.ok) return setNotice(out.error, true); resetRonda(); await loadData(); }
     function editRonda(r) { rondaId.value=r.id; rondaTanggal.value=r.tanggal; rondaShift.value=r.shift_waktu; rondaPos.value=r.pos_lokasi; rondaPetugas.value=r.petugas; rondaCatatan.value=r.catatan; scrollToId("portal-section"); }
     function resetRonda() { rondaId.value=rondaTanggal.value=rondaShift.value=rondaPos.value=rondaPetugas.value=rondaCatatan.value=""; }
-    async function saveSampah() { const out = await apiPost({ action: "saveSampah", data: { id: sampahId.value, hari_atau_tanggal: sampahHari.value, waktu_angkut: sampahWaktu.value, zona: sampahZona.value, jenis_sampah: sampahJenis.value, petugas: sampahPetugas.value } }); if (!out.ok) return alert(out.error); resetSampah(); await loadData(); }
+    async function saveSampah() { const out = await apiPost({ action: "saveSampah", data: { id: sampahId.value, hari_atau_tanggal: sampahHari.value, waktu_angkut: sampahWaktu.value, zona: sampahZona.value, jenis_sampah: sampahJenis.value, petugas: sampahPetugas.value } }); if (!out.ok) return setNotice(out.error, true); resetSampah(); await loadData(); }
     function editSampah(s) { sampahId.value=s.id; sampahHari.value=s.hari_atau_tanggal; sampahWaktu.value=s.waktu_angkut; sampahZona.value=s.zona; sampahJenis.value=s.jenis_sampah; sampahPetugas.value=s.petugas; scrollToId("portal-section"); }
     function resetSampah() { sampahId.value=sampahHari.value=sampahWaktu.value=sampahZona.value=sampahJenis.value=sampahPetugas.value=""; }
-    async function saveAgenda() { const out = await apiPost({ action: "saveAgenda", data: { id: agendaId.value, judul_agenda: agendaJudul.value, tanggal_mulai: agendaMulai.value, tanggal_selesai: agendaSelesai.value, lokasi: agendaLokasi.value, deskripsi: agendaDeskripsi.value, status: agendaStatus.value } }); if (!out.ok) return alert(out.error); resetAgenda(); await loadData(); }
+    async function saveAgenda() { const out = await apiPost({ action: "saveAgenda", data: { id: agendaId.value, judul_agenda: agendaJudul.value, tanggal_mulai: agendaMulai.value, tanggal_selesai: agendaSelesai.value, lokasi: agendaLokasi.value, deskripsi: agendaDeskripsi.value, status: agendaStatus.value } }); if (!out.ok) return setNotice(out.error, true); resetAgenda(); await loadData(); }
     function editAgenda(a) { agendaId.value=a.id; agendaJudul.value=a.judul_agenda; agendaMulai.value=a.tanggal_mulai; agendaSelesai.value=a.tanggal_selesai; agendaLokasi.value=a.lokasi; agendaDeskripsi.value=a.deskripsi; agendaStatus.value=a.status; scrollToId("portal-section"); }
     function resetAgenda() { agendaId.value=agendaJudul.value=agendaMulai.value=agendaSelesai.value=agendaLokasi.value=agendaDeskripsi.value=""; }
-    async function savePengurus() { const out = await apiPost({ action: "savePengurus", data: { id: pengurusId.value, foto_url: pengurusFotoUrl.value, storage_key: "", nama: pengurusNama.value, jabatan: pengurusJabatan.value, urutan_tampil: pengurusUrutan.value } }); if (!out.ok) return alert(out.error); resetPengurus(); await loadData(); }
+    async function savePengurus() { const out = await apiPost({ action: "savePengurus", data: { id: pengurusId.value, foto_url: pengurusFotoUrl.value, storage_key: "", nama: pengurusNama.value, jabatan: pengurusJabatan.value, urutan_tampil: pengurusUrutan.value } }); if (!out.ok) return setNotice(out.error, true); resetPengurus(); await loadData(); }
     function editPengurus(p) { pengurusId.value=p.id; pengurusFotoUrl.value=p.foto_url; pengurusNama.value=p.nama; pengurusJabatan.value=p.jabatan; pengurusUrutan.value=p.urutan_tampil; scrollToId("portal-section"); }
     function resetPengurus() { pengurusId.value=pengurusFotoUrl.value=pengurusNama.value=pengurusJabatan.value=""; pengurusUrutan.value=1; }
-    async function del(action, id) { if (!confirm("Yakin hapus data ini?")) return; const out = await apiPost({ action, id }); if (!out.ok) return alert(out.error); await loadData(); }
+    async function del(action, id) { if (!confirm("Yakin hapus data ini?")) return; const out = await apiPost({ action, id }); if (!out.ok) return setNotice(out.error, true); await loadData(); }
 
     (async function init() { applyRoleUI(); await loadData(); })();
   </script>
