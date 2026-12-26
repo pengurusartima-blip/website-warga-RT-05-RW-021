@@ -131,7 +131,7 @@
       <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:14px">
         <div>
           <h2 style="margin:0;font-size:20px">Portal Pendaftaran Akun Pengurus &amp; Login</h2>
-          <p class="muted" style="margin:2px 0 0">Warga tidak perlu login. Pengurus bisa login dengan email atau nomor WA &amp; password.</p>
+          <p class="muted" style="margin:2px 0 0">Username pengurus memakai email yang didaftarkan. Sandi bersama pengurus: <code>Pengurusartima021@**</code></p>
         </div>
         <span class="badge" id="roleBadge">MODE WARGA</span>
       </div>
@@ -145,13 +145,11 @@
             <form onsubmit="event.preventDefault(); registerPengurus();">
               <div class="row" style="grid-template-columns:1fr">
                 <input id="regNama" placeholder="Nama lengkap pengurus" required />
-                <input id="regEmail" type="email" autocomplete="email" placeholder="Email akun pengurus (untuk login &amp; notifikasi)" required />
+                <input id="regEmail" type="email" autocomplete="email" placeholder="Email pengurus (username login &amp; notifikasi)" required />
                 <input id="regHp" type="tel" inputmode="numeric" placeholder="No. WA (wajib diawali 08 atau 62)" required />
                 <input id="regJabatan" placeholder="Jabatan pengurus (mis. Seksi Keamanan)" />
-                <input id="regPassword" type="password" autocomplete="new-password" placeholder="Buat password (min. 6 karakter)" required />
-                <input id="regPasswordConfirm" type="password" autocomplete="new-password" placeholder="Ulangi password" required />
               </div>
-              <button type="submit" class="btn" id="btnRegister">Daftar &amp; Masuk</button>
+              <button type="submit" class="btn" id="btnRegister">Daftar Akun Pengurus</button>
             </form>
           </div>
 
@@ -159,8 +157,8 @@
             <h3 style="margin-top:0">Login Creator / Pengurus</h3>
             <form onsubmit="event.preventDefault(); loginPortal();">
               <div class="row" style="grid-template-columns:1fr">
-                <input id="loginEmail" type="text" autocomplete="username" placeholder="Email atau No. WA Pengurus (atau Email Creator)" />
-                <input id="loginPass" type="password" autocomplete="current-password" placeholder="Password akun (atau Kode PGR-...)" />
+                <input id="loginEmail" type="email" autocomplete="username" placeholder="Username / Email Pengurus (atau Email Creator)" required />
+                <input id="loginPass" type="password" autocomplete="current-password" placeholder="Password (Pengurusartima021@** atau sandi Creator)" required />
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
                 <button type="submit" class="btn" id="btnLogin">Masuk</button>
@@ -313,23 +311,20 @@
     }
 
     async function loginPortal() {
-      const identifier = loginEmail.value.trim().toLowerCase();
+      const email = loginEmail.value.trim().toLowerCase();
       const pass = loginPass.value.trim();
-      if (!pass) return setNotice("Masukkan password atau kode akses.", true);
+      if (!email || !pass) return setNotice("Masukkan email dan password.", true);
 
       btnLogin.disabled = true;
       try {
-        const payload = identifier
-          ? { action: "login", email: identifier, identifier, password: pass }
-          : { action: "login", token: pass };
         const out = await safeJsonFetch(GAS_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({ action: "login", email, password: pass })
         });
         if (!out.ok) return setNotice(out.error || "Login gagal.", true);
 
-        cfg.token = out.token || pass;
+        cfg.token = out.token || "";
         localStorage.setItem("cfg_token", cfg.token);
         loginEmail.value = loginPass.value = "";
         state.user = out.user;
@@ -439,7 +434,7 @@
         approvalBody.innerHTML = (d.registrations || []).map(u => `
           <tr>
             <td><strong>${esc(u.nama)}</strong></td><td>${esc(u.email || "-")}</td><td>${esc(u.no_hp || "-")}</td><td>${esc(u.jabatan_diajukan)}</td>
-            <td><span class="muted">${esc(u.password_status || "Belum ada")}</span><br/><button class="btn-outline" style="margin-top:4px" onclick="resetPengurusPass('${esc(u.id)}','${esc(u.nama)}')">Set PW</button></td>
+            <td><span class="muted">${esc(u.password_status || "Sandi Bersama Aktif")}</span></td>
             <td><span class="pill pill-${esc(u.status)}">${esc(u.status)}</span></td>
             <td>${u.token ? `<code>${esc(u.token)}</code>` : "-"}</td>
             <td style="white-space:nowrap">
@@ -457,36 +452,20 @@
       const email = regEmail.value.trim().toLowerCase();
       const no_hp = normalizeWa(regHp.value);
       const jabatan_diajukan = regJabatan.value.trim() || "Pengurus";
-      const password = regPassword.value.trim();
-      const confirmPassword = regPasswordConfirm.value.trim();
-      if (!nama || !email || !password) return setNotice("Nama, email, dan password wajib diisi.", true);
+      if (!nama || !email) return setNotice("Nama dan email pengurus wajib diisi.", true);
       if (!no_hp) return setNotice("Nomor WA wajib diawali 08 atau 62.", true);
-      if (password.length < 6) return setNotice("Password minimal 6 karakter.", true);
-      if (password !== confirmPassword) return setNotice("Konfirmasi password tidak sama.", true);
 
       btnRegister.disabled = true;
       try {
         const out = await apiPost({
           action: "registerPengurus",
-          data: { nama, email, no_hp, wa: no_hp, jabatan_diajukan, password, confirmPassword }
+          data: { nama, email, no_hp, wa: no_hp, jabatan_diajukan }
         });
         if (!out.ok) return setNotice(out.error || "Pendaftaran gagal.", true);
 
-        regNama.value = regEmail.value = regHp.value = regJabatan.value = regPassword.value = regPasswordConfirm.value = "";
+        regNama.value = regEmail.value = regHp.value = regJabatan.value = "";
         loginEmail.value = email;
-
-        if (out.autoApproved && out.token && out.user) {
-          cfg.token = out.token;
-          localStorage.setItem("cfg_token", cfg.token);
-          state.user = out.user;
-          const mailNote = out.emailSent ? "Email notifikasi terkirim." : (out.emailError ? `Email belum terkirim (${out.emailError}).` : "");
-          setNotice(`${out.message || "Akun aktif dan langsung masuk."} ${mailNote}`.trim(), false);
-          applyRoleUI();
-          await loadData();
-          return;
-        }
-
-        setNotice(out.message || "Pendaftaran tersimpan. Setelah disetujui Creator, Anda bisa langsung login dengan email/WA & password ini.", false);
+        setNotice(out.message || "Pendaftaran tersimpan. Setelah disetujui Creator, cek email lalu login.", false);
       } finally {
         btnRegister.disabled = false;
       }
@@ -504,14 +483,6 @@
         setNotice("Pendaftaran pengurus ditolak.", false);
       }
       await loadData();
-    }
-
-    async function resetPengurusPass(id, nama) {
-      const pw = prompt(`Password baru (min. 6 karakter) untuk ${nama}:`);
-      if (!pw) return;
-      const out = await apiPost({ action: "setPengurusPassword", id, password: pw.trim() });
-      setNotice(out.message || out.error || "Selesai.", !out.ok);
-      if (out.ok) await loadData();
     }
 
     async function createPost() {
