@@ -130,7 +130,7 @@
       <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:14px">
         <div>
           <h2 style="margin:0;font-size:20px">Portal Pendaftaran Akun Pengurus &amp; Login</h2>
-          <p class="muted" style="margin:2px 0 0">Warga tidak perlu login. Pengurus bisa langsung login dengan email atau nomor WA &amp; password setelah disetujui Creator.</p>
+          <p class="muted" style="margin:2px 0 0">Warga tidak perlu login. Pengurus bisa login dengan email atau nomor WA &amp; password.</p>
         </div>
         <span class="badge" id="roleBadge">MODE WARGA</span>
       </div>
@@ -150,7 +150,7 @@
                 <input id="regPassword" type="password" autocomplete="new-password" placeholder="Buat password (min. 6 karakter)" required />
                 <input id="regPasswordConfirm" type="password" autocomplete="new-password" placeholder="Ulangi password" required />
               </div>
-              <button type="submit" class="btn" id="btnRegister">Daftar Akun Pengurus</button>
+              <button type="submit" class="btn" id="btnRegister">Daftar &amp; Masuk</button>
             </form>
           </div>
 
@@ -470,8 +470,20 @@
           data: { nama, email, no_hp, wa: no_hp, jabatan_diajukan, password, confirmPassword }
         });
         if (!out.ok) return setNotice(out.error || "Pendaftaran gagal.", true);
+
         regNama.value = regEmail.value = regHp.value = regJabatan.value = regPassword.value = regPasswordConfirm.value = "";
         loginEmail.value = email;
+
+        if (out.autoApproved && out.token && out.user) {
+          cfg.token = out.token;
+          localStorage.setItem("cfg_token", cfg.token);
+          state.user = out.user;
+          setNotice(out.message || "Akun aktif. Anda langsung masuk ke portal pengurus.", false);
+          applyRoleUI();
+          await loadData();
+          return;
+        }
+
         setNotice(out.message || "Pendaftaran tersimpan. Setelah disetujui Creator, Anda bisa langsung login dengan email/WA & password ini.", false);
       } finally {
         btnRegister.disabled = false;
