@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Portal Warga RT 05 RW 021</title>
   <style>
-    :root { --bg:#f1f5f9; --card:#fff; --ink:#0f172a; --muted:#64748b; --pri:#0f766e; --pri-dark:#115e59; --danger:#dc2626; --ok:#059669; --line:#e2e8f0; }
+    :root { --bg:#f1f5f9; --card:#fff; --ink:#0f172a; --muted:#64748b; --pri:#0f766e; --pri-dark:#115e59; --danger:#dc2626; --line:#e2e8f0; }
     *, *::before, *::after { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
     body { margin:0; background:var(--bg); color:var(--ink); line-height:1.5; }
     .hidden { display:none !important; }
@@ -173,9 +173,11 @@
           </div>
           <textarea id="postDeskripsi" placeholder="Deskripsi..."></textarea>
           <div class="row" style="margin-top:10px">
-            <input id="postUrls" placeholder="URL foto (pisah koma, opsional)" />
+            <label class="muted" style="display:block">Unggah foto
+              <input id="postFiles" type="file" accept="image/*" multiple style="margin-top:4px" />
+            </label>
           </div>
-          <button class="btn" onclick="createPost()">Publikasikan</button>
+          <button class="btn" id="btnCreatePost" onclick="createPost()">Publikasikan</button>
         </div>
 
         <div class="card staff-only hidden">
@@ -223,16 +225,20 @@
           <button class="btn-outline" onclick="resetAgenda()">Reset</button>
         </div>
 
-        <div class="card creator-only hidden">
-          <h3 style="margin-top:0">Kelola Struktur Pengurus (Khusus Creator)</h3>
+        <div class="card staff-only hidden">
+          <h3 style="margin-top:0">Struktur Pengurus</h3>
           <input type="hidden" id="pengurusId" />
+          <input type="hidden" id="pengurusFotoUrl" />
+          <input type="hidden" id="pengurusStorageKey" />
           <div class="row">
             <input id="pengurusNama" placeholder="Nama lengkap" />
             <input id="pengurusJabatan" placeholder="Jabatan" />
             <input id="pengurusUrutan" type="number" value="1" placeholder="Urutan" />
-            <input id="pengurusFotoUrl" placeholder="URL foto (opsional)" />
+            <label class="muted" style="display:block">Unggahan foto pengurus
+              <input id="pengurusFotoFile" type="file" accept="image/*" style="margin-top:4px" />
+            </label>
           </div>
-          <button class="btn" onclick="savePengurus()">Simpan Pengurus</button>
+          <button class="btn" id="btnSavePengurus" onclick="savePengurus()">Simpan Pengurus</button>
           <button class="btn-outline" onclick="resetPengurus()">Reset</button>
         </div>
       </div>
@@ -252,6 +258,19 @@
       portalNotice.textContent = msg;
       portalNotice.classList.toggle("err", Boolean(isErr));
       portalNotice.classList.toggle("hidden", !msg);
+    }
+
+    function fileToBase64Obj(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const res = String(reader.result || "");
+          const base64 = res.includes(",") ? res.split(",")[1] : res;
+          resolve({ name: file.name, mimeType: file.type || "image/jpeg", base64 });
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
     }
 
     async function safeJsonFetch(url, options) {
@@ -274,7 +293,7 @@
 
     async function loginPortal() {
       const email = loginEmail.value.trim().toLowerCase();
-      const pass = loginPass.value.trim();
+      const pass = loginPass.value;
       if (!email || !pass) return setNotice("Masukkan email dan password.", true);
 
       btnLogin.disabled = true;
@@ -318,18 +337,15 @@
     }
 
     function applyRoleUI() {
-      const role = state.user?.role || "warga";
-      const isStaff = role === "pengurus" || role === "creator";
-      const isCreator = role === "creator";
-      roleBadge.textContent = isStaff ? `MODE ${role.toUpperCase()}` : "MODE WARGA";
+      const isStaff = Boolean(state.user);
+      roleBadge.textContent = isStaff ? "MODE PENGURUS" : "MODE WARGA";
       guestPortal.classList.toggle("hidden", isStaff);
       authPortal.classList.toggle("hidden", !isStaff);
       if (state.user) {
-        userName.textContent = `${state.user.name} (${role.toUpperCase()})`;
-        userRoleDesc.textContent = isCreator ? "Akses Creator penuh." : "Akses Pengurus aktif.";
+        userName.textContent = state.user.name || "Pengurus";
+        userRoleDesc.textContent = state.user.email || "Akses aktif";
       }
       document.querySelectorAll(".staff-only").forEach(el => el.classList.toggle("hidden", !isStaff));
-      document.querySelectorAll(".creator-only").forEach(el => el.classList.toggle("hidden", !isCreator));
     }
 
     async function loadData() {
@@ -347,8 +363,7 @@
 
     function renderAll() {
       const d = state.data, dash = d.dashboard || {};
-      const role = state.user?.role || "warga";
-      const isStaff = role === "pengurus" || role === "creator", isCreator = role === "creator";
+      const isStaff = Boolean(state.user);
 
       if (isStaff) {
         kpiPosts.textContent = dash.total_posts ?? (d.posts || []).length;
@@ -387,17 +402,27 @@
         <div class="card" style="text-align:center;margin:0">
           <img class="avatar" src="${esc(p.foto_url || state.data.siteLogoUrl || "")}" alt="${esc(p.nama)}" />
           <h4 style="margin:10px 0 2px">${esc(p.nama)}</h4><div class="muted">${esc(p.jabatan)}</div>
-          ${isCreator ? `<div style="margin-top:10px"><button class="btn-outline" onclick='editPengurus(${JSON.stringify(p)})'>Edit</button> <button class="btn-danger" onclick="del('deletePengurus','${esc(p.id)}')">Hapus</button></div>` : ""}
+          ${isStaff ? `<div style="margin-top:10px"><button class="btn-outline" onclick='editPengurus(${JSON.stringify(p)})'>Edit</button> <button class="btn-danger" onclick="del('deletePengurus','${esc(p.id)}')">Hapus</button></div>` : ""}
         </div>
       `).join("") || `<div class="card muted">Belum ada struktur pengurus.</div>`;
     }
 
     async function createPost() {
-      const photos = postUrls.value.split(",").map(s => s.trim()).filter(Boolean).map((foto_url, urutan) => ({ foto_url, storage_key: "", urutan }));
-      const out = await apiPost({ action: "createPost", data: { tipe: postTipe.value, judul: postJudul.value, waktu_kegiatan: postWaktu.value, deskripsi: postDeskripsi.value, photos } });
-      if (!out.ok) return setNotice(out.error, true);
-      postJudul.value = postDeskripsi.value = postUrls.value = "";
-      await loadData();
+      btnCreatePost.disabled = true;
+      try {
+        const files = Array.from(postFiles.files || []);
+        const photos = await Promise.all(files.map(f => fileToBase64Obj(f)));
+        const out = await apiPost({
+          action: "createPost",
+          data: { tipe: postTipe.value, judul: postJudul.value, waktu_kegiatan: postWaktu.value, deskripsi: postDeskripsi.value, photos }
+        });
+        if (!out.ok) return setNotice(out.error, true);
+        postJudul.value = postDeskripsi.value = postFiles.value = "";
+        setNotice("Kegiatan / informasi berhasil dipublikasikan.", false);
+        await loadData();
+      } finally {
+        btnCreatePost.disabled = false;
+      }
     }
     async function saveRonda() { const out = await apiPost({ action: "saveRonda", data: { id: rondaId.value, tanggal: rondaTanggal.value, shift_waktu: rondaShift.value, pos_lokasi: rondaPos.value, petugas: rondaPetugas.value, catatan: rondaCatatan.value } }); if (!out.ok) return setNotice(out.error, true); resetRonda(); await loadData(); }
     function editRonda(r) { rondaId.value=r.id; rondaTanggal.value=r.tanggal; rondaShift.value=r.shift_waktu; rondaPos.value=r.pos_lokasi; rondaPetugas.value=r.petugas; rondaCatatan.value=r.catatan; scrollToId("portal-section"); }
@@ -408,9 +433,33 @@
     async function saveAgenda() { const out = await apiPost({ action: "saveAgenda", data: { id: agendaId.value, judul_agenda: agendaJudul.value, tanggal_mulai: agendaMulai.value, tanggal_selesai: agendaSelesai.value, lokasi: agendaLokasi.value, deskripsi: agendaDeskripsi.value, status: agendaStatus.value } }); if (!out.ok) return setNotice(out.error, true); resetAgenda(); await loadData(); }
     function editAgenda(a) { agendaId.value=a.id; agendaJudul.value=a.judul_agenda; agendaMulai.value=a.tanggal_mulai; agendaSelesai.value=a.tanggal_selesai; agendaLokasi.value=a.lokasi; agendaDeskripsi.value=a.deskripsi; agendaStatus.value=a.status; scrollToId("portal-section"); }
     function resetAgenda() { agendaId.value=agendaJudul.value=agendaMulai.value=agendaSelesai.value=agendaLokasi.value=agendaDeskripsi.value=""; }
-    async function savePengurus() { const out = await apiPost({ action: "savePengurus", data: { id: pengurusId.value, foto_url: pengurusFotoUrl.value, storage_key: "", nama: pengurusNama.value, jabatan: pengurusJabatan.value, urutan_tampil: pengurusUrutan.value } }); if (!out.ok) return setNotice(out.error, true); resetPengurus(); await loadData(); }
-    function editPengurus(p) { pengurusId.value=p.id; pengurusFotoUrl.value=p.foto_url; pengurusNama.value=p.nama; pengurusJabatan.value=p.jabatan; pengurusUrutan.value=p.urutan_tampil; scrollToId("portal-section"); }
-    function resetPengurus() { pengurusId.value=pengurusFotoUrl.value=pengurusNama.value=pengurusJabatan.value=""; pengurusUrutan.value=1; }
+    async function savePengurus() {
+      btnSavePengurus.disabled = true;
+      try {
+        const file = pengurusFotoFile.files && pengurusFotoFile.files[0];
+        const foto_file = file ? await fileToBase64Obj(file) : null;
+        const out = await apiPost({
+          action: "savePengurus",
+          data: {
+            id: pengurusId.value,
+            foto_url: pengurusFotoUrl.value,
+            storage_key: pengurusStorageKey.value,
+            foto_file,
+            nama: pengurusNama.value,
+            jabatan: pengurusJabatan.value,
+            urutan_tampil: pengurusUrutan.value
+          }
+        });
+        if (!out.ok) return setNotice(out.error, true);
+        resetPengurus();
+        setNotice("Data struktur pengurus tersimpan.", false);
+        await loadData();
+      } finally {
+        btnSavePengurus.disabled = false;
+      }
+    }
+    function editPengurus(p) { pengurusId.value=p.id; pengurusFotoUrl.value=p.foto_url||""; pengurusStorageKey.value=p.storage_key||""; pengurusNama.value=p.nama; pengurusJabatan.value=p.jabatan; pengurusUrutan.value=p.urutan_tampil; pengurusFotoFile.value=""; scrollToId("portal-section"); }
+    function resetPengurus() { pengurusId.value=pengurusFotoUrl.value=pengurusStorageKey.value=pengurusNama.value=pengurusJabatan.value=pengurusFotoFile.value=""; pengurusUrutan.value=1; }
     async function del(action, id) { if (!confirm("Yakin hapus data ini?")) return; const out = await apiPost({ action, id }); if (!out.ok) return setNotice(out.error, true); await loadData(); }
 
     (async function init() { applyRoleUI(); await loadData(); })();
