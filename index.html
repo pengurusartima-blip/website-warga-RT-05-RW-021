@@ -130,7 +130,7 @@
       <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:14px">
         <div>
           <h2 style="margin:0;font-size:20px">Portal Pendaftaran Akun Pengurus &amp; Login</h2>
-          <p class="muted" style="margin:2px 0 0">Warga tidak perlu login. Pengurus bisa langsung login dengan email &amp; password setelah disetujui Creator.</p>
+          <p class="muted" style="margin:2px 0 0">Warga tidak perlu login. Pengurus bisa langsung login dengan email atau nomor WA &amp; password setelah disetujui Creator.</p>
         </div>
         <span class="badge" id="roleBadge">MODE WARGA</span>
       </div>
@@ -158,7 +158,7 @@
             <h3 style="margin-top:0">Login Creator / Pengurus</h3>
             <form onsubmit="event.preventDefault(); loginPortal();">
               <div class="row" style="grid-template-columns:1fr">
-                <input id="loginEmail" type="email" autocomplete="username" placeholder="Email Creator atau Email Pengurus" />
+                <input id="loginEmail" type="text" autocomplete="username" placeholder="Email atau No. WA Pengurus (atau Email Creator)" />
                 <input id="loginPass" type="password" autocomplete="current-password" placeholder="Password akun (atau Kode PGR-...)" />
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -312,13 +312,15 @@
     }
 
     async function loginPortal() {
-      const email = loginEmail.value.trim().toLowerCase();
+      const identifier = loginEmail.value.trim().toLowerCase();
       const pass = loginPass.value.trim();
       if (!pass) return setNotice("Masukkan password atau kode akses.", true);
 
       btnLogin.disabled = true;
       try {
-        const payload = email ? { action: "login", email, password: pass } : { action: "login", token: pass };
+        const payload = identifier
+          ? { action: "login", email: identifier, identifier, password: pass }
+          : { action: "login", token: pass };
         const out = await safeJsonFetch(GAS_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -470,7 +472,7 @@
         if (!out.ok) return setNotice(out.error || "Pendaftaran gagal.", true);
         regNama.value = regEmail.value = regHp.value = regJabatan.value = regPassword.value = regPasswordConfirm.value = "";
         loginEmail.value = email;
-        setNotice(out.message || "Pendaftaran tersimpan. Setelah disetujui Creator, Anda bisa langsung login dengan email & password ini.", false);
+        setNotice(out.message || "Pendaftaran tersimpan. Setelah disetujui Creator, Anda bisa langsung login dengan email/WA & password ini.", false);
       } finally {
         btnRegister.disabled = false;
       }
