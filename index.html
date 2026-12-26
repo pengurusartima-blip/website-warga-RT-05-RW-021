@@ -29,7 +29,6 @@
     textarea { min-height:84px; }
     button.btn { background:var(--pri); color:#fff; border:none; padding:9px 14px; border-radius:8px; cursor:pointer; font-weight:600; font-size:13px; }
     button.btn:hover { background:var(--pri-dark); }
-    button.btn-ok { background:var(--ok); color:#fff; border:none; padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:600; font-size:13px; }
     button.btn-danger { background:var(--danger); color:#fff; border:none; padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:600; font-size:13px; }
     button.btn-outline { background:#fff; color:var(--ink); border:1px solid var(--line); padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:600; font-size:13px; }
     button.btn-ghost { background:rgba(255,255,255,.15); color:#fff; border:1px solid rgba(255,255,255,.25); padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:600; font-size:13px; }
@@ -42,10 +41,6 @@
     .avatar { width:88px; height:88px; object-fit:cover; border-radius:50%; border:3px solid var(--pri); background:#e2e8f0; }
     .muted { color:var(--muted); font-size:13px; }
     .badge { display:inline-block; padding:2px 9px; border-radius:999px; font-size:11px; font-weight:700; background:#ccfbf1; color:#115e59; }
-    .pill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:700; }
-    .pill-pending { background:#fef3c7; color:#92400e; }
-    .pill-approved { background:#d1fae5; color:#065f46; }
-    .pill-rejected { background:#fee2e2; color:#991b1b; }
     .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:14px; }
     .kpi { background:#f8fafc; border:1px solid var(--line); border-radius:12px; padding:12px; }
     .kpi .num { font-size:24px; font-weight:800; color:var(--pri); }
@@ -142,7 +137,7 @@
         <div class="card" style="margin:0;max-width:480px">
           <form onsubmit="event.preventDefault(); loginPortal();">
             <div class="row" style="grid-template-columns:1fr">
-              <input id="loginEmail" type="email" autocomplete="username" placeholder="Username / Email Pengurus" required />
+              <input id="loginEmail" type="email" autocomplete="username" placeholder="Email Pengurus" required />
               <input id="loginPass" type="password" autocomplete="current-password" placeholder="Password" required />
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -167,17 +162,6 @@
           <div class="kpi"><div class="muted">Jadwal Ronda</div><div class="num" id="kpiRonda">0</div></div>
           <div class="kpi"><div class="muted">Jadwal Sampah</div><div class="num" id="kpiSampah">0</div></div>
           <div class="kpi"><div class="muted">Agenda Warga</div><div class="num" id="kpiAgenda">0</div></div>
-          <div class="kpi creator-only hidden"><div class="muted">Pending Pengurus</div><div class="num" id="kpiPending" style="color:#b45309">0</div></div>
-        </div>
-
-        <div class="card creator-only hidden">
-          <h3 style="margin-top:0">Daftar Akun Pengurus (Khusus Creator)</h3>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Nama</th><th>Email</th><th>No. WA</th><th>Jabatan</th><th>Status</th><th>Kode Akses</th><th>Aksi</th></tr></thead>
-              <tbody id="approvalBody"></tbody>
-            </table>
-          </div>
         </div>
 
         <div class="card staff-only hidden">
@@ -371,7 +355,6 @@
         kpiRonda.textContent = dash.total_ronda ?? (d.ronda || []).length;
         kpiSampah.textContent = dash.total_sampah ?? (d.sampah || []).length;
         kpiAgenda.textContent = dash.total_agenda ?? (d.agenda || []).length;
-        if (isCreator) kpiPending.textContent = dash.total_pending ?? (d.registrations || []).filter(r => r.status === "pending").length;
       }
 
       postsList.innerHTML = (d.posts || []).map(p => `
@@ -407,35 +390,6 @@
           ${isCreator ? `<div style="margin-top:10px"><button class="btn-outline" onclick='editPengurus(${JSON.stringify(p)})'>Edit</button> <button class="btn-danger" onclick="del('deletePengurus','${esc(p.id)}')">Hapus</button></div>` : ""}
         </div>
       `).join("") || `<div class="card muted">Belum ada struktur pengurus.</div>`;
-
-      if (isCreator) {
-        approvalBody.innerHTML = (d.registrations || []).map(u => `
-          <tr>
-            <td><strong>${esc(u.nama)}</strong></td><td>${esc(u.email || "-")}</td><td>${esc(u.no_hp || "-")}</td><td>${esc(u.jabatan_diajukan)}</td>
-            <td><span class="pill pill-${esc(u.status)}">${esc(u.status)}</span></td>
-            <td>${u.token ? `<code>${esc(u.token)}</code>` : "-"}</td>
-            <td style="white-space:nowrap">
-              <button class="btn-ok" onclick="reviewPengurus('${esc(u.id)}','approved')">Setujui</button>
-              <button class="btn-danger" onclick="reviewPengurus('${esc(u.id)}','rejected')">Tolak</button>
-              <button class="btn-outline" onclick="del('deleteRegistration','${esc(u.id)}')">Hapus</button>
-            </td>
-          </tr>
-        `).join("") || `<tr><td colspan="7" class="muted">Belum ada akun pengurus.</td></tr>`;
-      }
-    }
-
-    async function reviewPengurus(id, decision) {
-      const out = await apiPost({ action: "reviewPengurus", id, decision });
-      if (!out.ok) return setNotice(out.error || "Gagal memproses persetujuan.", true);
-      if (decision === "approved") {
-        const mailInfo = out.emailSent
-          ? "Email notifikasi sudah terkirim ke pengurus."
-          : `Status disetujui, namun email belum terkirim${out.emailError ? ": " + out.emailError : "."}`;
-        setNotice(`Akun disetujui (Token: ${out.token || "-"}). ${mailInfo}`, !out.emailSent);
-      } else {
-        setNotice("Akun pengurus ditolak.", false);
-      }
-      await loadData();
     }
 
     async function createPost() {
