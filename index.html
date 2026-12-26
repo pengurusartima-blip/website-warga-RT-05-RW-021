@@ -126,6 +126,7 @@
 
     <div class="divider"></div>
 
+    <section id="officersSection"></section>
     <section id="portal-section" class="portal-box">
       <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:14px">
         <div>
@@ -478,7 +479,8 @@
           cfg.token = out.token;
           localStorage.setItem("cfg_token", cfg.token);
           state.user = out.user;
-          setNotice(out.message || "Akun aktif. Anda langsung masuk ke portal pengurus.", false);
+          const mailNote = out.emailSent ? "Email notifikasi terkirim." : (out.emailError ? `Email belum terkirim (${out.emailError}).` : "");
+          setNotice(`${out.message || "Akun aktif dan langsung masuk."} ${mailNote}`.trim(), false);
           applyRoleUI();
           await loadData();
           return;
