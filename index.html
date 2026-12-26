@@ -164,6 +164,19 @@
           <div class="kpi"><div class="muted">Agenda Warga</div><div class="num" id="kpiAgenda">0</div></div>
         </div>
 
+        <div id="creatorPasswordCard" class="card creator-only hidden">
+          <h3 style="margin-top:0">Ganti Password (Khusus Creator)</h3>
+          <p class="muted" style="margin-top:0">Pengurus lain tidak memiliki akses untuk mengubah password.</p>
+          <form onsubmit="event.preventDefault(); changePassword();">
+            <div class="row">
+              <input id="oldPass" type="password" autocomplete="current-password" placeholder="Password lama" required />
+              <input id="newPass" type="password" autocomplete="new-password" placeholder="Password baru (min. 8 karakter)" required />
+              <input id="confirmPass" type="password" autocomplete="new-password" placeholder="Ulangi password baru" required />
+            </div>
+            <button type="submit" class="btn" id="btnChangePass">Simpan Password Baru</button>
+          </form>
+        </div>
+
         <div class="card staff-only hidden">
           <h3 style="margin-top:0">Tambah Kegiatan / Informasi</h3>
           <div class="row">
@@ -336,9 +349,37 @@
       await loadData();
     }
 
+    async function changePassword() {
+      if (state.user?.role !== "creator") {
+        return setNotice("Akses ditolak: hanya Creator yang dapat mengganti password.", true);
+      }
+      const oldPassword = oldPass.value;
+      const newPassword = newPass.value.trim();
+      const confirmPassword = confirmPass.value.trim();
+
+      if (newPassword.length < 8) return setNotice("Password baru minimal 8 karakter.", true);
+      if (newPassword !== confirmPassword) return setNotice("Konfirmasi password baru tidak sama.", true);
+
+      btnChangePass.disabled = true;
+      try {
+        const out = await apiPost({ action: "changePassword", oldPassword, newPassword, confirmPassword });
+        if (!out.ok) return setNotice(out.error || "Gagal mengganti password.", true);
+
+        oldPass.value = newPass.value = confirmPass.value = "";
+        cfg.token = "";
+        localStorage.removeItem("cfg_token");
+        state.user = null;
+        applyRoleUI();
+        setNotice(out.message || "Password berhasil diperbarui. Silakan login ulang.", false);
+      } finally {
+        btnChangePass.disabled = false;
+      }
+    }
+
     function applyRoleUI() {
       const role = state.user?.role || "";
       const isStaff = Boolean(state.user);
+      const isCreator = role === "creator";
       roleBadge.textContent = isStaff ? `MODE ${role.toUpperCase() || "PENGURUS"}` : "MODE WARGA";
       guestPortal.classList.toggle("hidden", isStaff);
       authPortal.classList.toggle("hidden", !isStaff);
@@ -347,6 +388,10 @@
         userRoleDesc.textContent = state.user.email || "Akses aktif";
       }
       document.querySelectorAll(".staff-only").forEach(el => el.classList.toggle("hidden", !isStaff));
+      document.querySelectorAll(".creator-only").forEach(el => el.classList.toggle("hidden", !isCreator));
+      if (!isCreator && typeof oldPass !== "undefined") {
+        oldPass.value = newPass.value = confirmPass.value = "";
+      }
     }
 
     async function loadData() {
